@@ -1,0 +1,4820 @@
+/* VibeWP admin UI — v0.6.0: дизайн-переработка (impeccable + emil-design-eng + taste-skill).
+   Трёхпанельный интерфейс: навигация | список чатов | чат | контекст.
+   Темы (light/dark/auto) через CSS-переменные.
+   Принципы: тактильные кнопки, кастомные кривые, stagger-появление, scanability. */
+
+/* ========== ДИЗАЙН-ТОКЕНЫ: АНИМАЦИЯ И ГЛУБИНА ========== */
+.vibewp-wrap {
+	/* Кривые движения (emil-design-eng: никогда не использовать ease-in для UI) */
+	--vw-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+	--vw-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+	--vw-ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
+	/* Длительности (emil: UI анимации < 300ms) */
+	--vw-duration-fast: 120ms;
+	--vw-duration-normal: 180ms;
+	--vw-duration-slow: 250ms;
+	/* Тени (многослойные для глубины) */
+	--vw-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.06);
+	--vw-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.06), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+	--vw-shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+	--vw-shadow-xl: 0 20px 50px -12px rgba(0, 0, 0, 0.25);
+	/* Радиусы (единая система скруглений — taste-skill Shape Lock) */
+	--vw-radius-sm: 6px;
+	--vw-radius-md: 10px;
+	--vw-radius-lg: 14px;
+	--vw-radius-xl: 20px;
+	--vw-radius-full: 999px;
+}
+/* Тёмная тема: тени мягче, почти незаметны */
+.vibewp-wrap[data-vibewp-theme="dark"] {
+	--vw-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
+	--vw-shadow-md: 0 4px 8px rgba(0, 0, 0, 0.25);
+	--vw-shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.35);
+	--vw-shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* ========== ПЕРЕМЕННЫЕ: СВЕТЛАЯ ТЕМА ========== */
+.vibewp-wrap {
+	/* Поверхности */
+	--vw-bg-app: #f4f3f8;
+	--vw-bg-nav: #ffffff;
+	--vw-bg-panel: #ffffff;
+	--vw-bg-card: #ffffff;
+	--vw-bg-subtle: #f8f7fb;
+	--vw-bg-muted: #f0eef5;
+	--vw-bg-hover: #ece9f4;
+	--vw-bg-code: #1e1e2e;
+	--vw-bg-input: #ffffff;
+	--vw-overlay: rgba(15, 12, 30, .55);
+	/* Текст */
+	--vw-text: #1a1625;
+	--vw-text-body: #2d2840;
+	--vw-text-muted: #6e6880;
+	--vw-text-faint: #9892a6;
+	--vw-text-heading: #4a4460;
+	--vw-code-text: #cdd6f4;
+	/* Границы */
+	--vw-border: #e4e1ec;
+	--vw-border-strong: #d0cbe0;
+	--vw-border-input: #c5c0d4;
+	--vw-border-faint: #ddd8ea;
+	/* Акцент / бренд */
+	--vw-accent: #7c3aed;
+	--vw-accent-strong: #6d28d9;
+	--vw-accent-light: #ede9fe;
+	--vw-accent-contrast: #ffffff;
+	--vw-brand-gradient: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
+	--vw-info-bg: #eff6ff;
+	--vw-info-border: #bfdbfe;
+	/* Активный чат */
+	--vw-active-bg: #ede9fe;
+	--vw-active-text: #5b21b6;
+	--vw-user-bg: #eff6ff;
+	--vw-user-border: #3b82f6;
+	/* Успех */
+	--vw-ok: #10b981;
+	--vw-ok-bg: #ecfdf5;
+	--vw-ok-border: #a7f3d0;
+	--vw-ok-text: #065f46;
+	/* Предупреждение */
+	--vw-warn-bg: #fffbeb;
+	--vw-warn-border: #fbbf24;
+	--vw-warn-strong: #f59e0b;
+	--vw-warn-text: #92400e;
+	--vw-warn-heading: #b45309;
+	--vw-warn-deep: #78350f;
+	/* Ошибка */
+	--vw-error-bg: #fef2f2;
+	--vw-error-border: #fca5a5;
+	--vw-error-soft: #fecaca;
+	--vw-danger: #ef4444;
+	--vw-danger-hover: #dc2626;
+	--vw-tool-error-border: #fca5a5;
+	/* Diff */
+	--vw-diff-add-bg: #ecfdf5;
+	--vw-diff-add-text: #065f46;
+	--vw-diff-del-bg: #fef2f2;
+	--vw-diff-del-text: #991b1b;
+	/* Кнопки */
+	--vw-btn-bg: #f0eef5;
+	--vw-btn-border: #d0cbe0;
+	--vw-btn-text: #4a4460;
+	--vw-btn-hover-bg: #e4e1ec;
+	--vw-btn-hover-border: #c5c0d4;
+	--vw-btn-hover-text: #1a1625;
+	--vw-btn-primary-bg: #7c3aed;
+	--vw-btn-primary-border: #7c3aed;
+	--vw-btn-primary-text: #ffffff;
+	--vw-btn-primary-hover-bg: #6d28d9;
+	--vw-input-border: #c5c0d4;
+	--vw-input-text: #1a1625;
+	--vw-table-alt-bg: #f8f7fb;
+
+	font-family: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--vw-text-body);
+	-webkit-font-smoothing: antialiased;
+	-moz-osx-font-smoothing: grayscale;
+	text-rendering: optimizeLegibility;
+}
+
+/* Раскладка приложения — заполняет область контента WP (не перекрывает меню).
+   Применяется только к экрану чата (.vibewp-app), страница настроек — обычный поток. */
+.wrap.vibewp-wrap.vibewp-app {
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	height: calc(100vh - 32px); /* минус админ-бар WP */
+	overflow: hidden;
+	background: var(--vw-bg-app);
+}
+
+/* ========== ТЁМНАЯ ТЕМА ========== */
+.vibewp-wrap[data-vibewp-theme="dark"] {
+	color-scheme: dark;
+	--vw-bg-app: #0f0e17;
+	--vw-bg-nav: #1a1830;
+	--vw-bg-panel: #1a1830;
+	--vw-bg-card: #221f3a;
+	--vw-bg-subtle: #16142a;
+	--vw-bg-muted: #2a2745;
+	--vw-bg-hover: #332f52;
+	--vw-bg-code: #12101f;
+	--vw-bg-input: #221f3a;
+	--vw-overlay: rgba(0, 0, 0, .7);
+	--vw-text: #e8e4f0;
+	--vw-text-body: #d4cfe6;
+	--vw-text-muted: #9892b0;
+	--vw-text-faint: #6e6888;
+	--vw-text-heading: #b0a8cc;
+	--vw-code-text: #cdd6f4;
+	--vw-border: #2e2a4a;
+	--vw-border-strong: #3d3860;
+	--vw-border-input: #4a4570;
+	--vw-border-faint: #4a4570;
+	--vw-accent: #a78bfa;
+	--vw-accent-strong: #c4b5fd;
+	--vw-accent-light: #2e2755;
+	--vw-accent-contrast: #0f0e17;
+	--vw-info-bg: #1a2340;
+	--vw-info-border: #2a3a60;
+	--vw-active-bg: #2e2755;
+	--vw-active-text: #c4b5fd;
+	--vw-user-bg: #1a2540;
+	--vw-user-border: #60a5fa;
+	--vw-ok: #34d399;
+	--vw-ok-bg: #1a3028;
+	--vw-ok-border: #2a5040;
+	--vw-ok-text: #6ee7b7;
+	--vw-warn-bg: #2a2210;
+	--vw-warn-border: #f59e0b;
+	--vw-warn-strong: #fbbf24;
+	--vw-warn-text: #fcd34d;
+	--vw-warn-heading: #fcd34d;
+	--vw-warn-deep: #fde68a;
+	--vw-error-bg: #2a1518;
+	--vw-error-border: #f87171;
+	--vw-error-soft: #5c2a2e;
+	--vw-danger: #f87171;
+	--vw-danger-hover: #ef4444;
+	--vw-tool-error-border: #5c2a2e;
+	--vw-diff-add-bg: #1a3028;
+	--vw-diff-add-text: #6ee7b7;
+	--vw-diff-del-bg: #2a1518;
+	--vw-diff-del-text: #fca5a5;
+	--vw-btn-bg: #2a2745;
+	--vw-btn-border: #3d3860;
+	--vw-btn-text: #d4cfe6;
+	--vw-btn-hover-bg: #332f52;
+	--vw-btn-hover-border: #4a4570;
+	--vw-btn-hover-text: #a78bfa;
+	--vw-btn-primary-bg: #a78bfa;
+	--vw-btn-primary-border: #a78bfa;
+	--vw-btn-primary-text: #0f0e17;
+	--vw-btn-primary-hover-bg: #c4b5fd;
+	--vw-input-border: #3d3860;
+	--vw-input-text: #e8e4f0;
+	--vw-table-alt-bg: #16142a;
+}
+
+/* Авто: тёмная при тёмной ОС */
+@media (prefers-color-scheme: dark) {
+	.vibewp-wrap[data-vibewp-theme="auto"] {
+		color-scheme: dark;
+		--vw-bg-app: #0f0e17;
+		--vw-bg-nav: #1a1830;
+		--vw-bg-panel: #1a1830;
+		--vw-bg-card: #221f3a;
+		--vw-bg-subtle: #16142a;
+		--vw-bg-muted: #2a2745;
+		--vw-bg-hover: #332f52;
+		--vw-bg-code: #12101f;
+		--vw-bg-input: #221f3a;
+		--vw-overlay: rgba(0, 0, 0, .7);
+		--vw-text: #e8e4f0;
+		--vw-text-body: #d4cfe6;
+		--vw-text-muted: #9892b0;
+		--vw-text-faint: #6e6888;
+		--vw-text-heading: #b0a8cc;
+		--vw-code-text: #cdd6f4;
+		--vw-border: #2e2a4a;
+		--vw-border-strong: #3d3860;
+		--vw-border-input: #4a4570;
+		--vw-border-faint: #4a4570;
+		--vw-accent: #a78bfa;
+		--vw-accent-strong: #c4b5fd;
+		--vw-accent-light: #2e2755;
+		--vw-accent-contrast: #0f0e17;
+		--vw-info-bg: #1a2340;
+		--vw-info-border: #2a3a60;
+		--vw-active-bg: #2e2755;
+		--vw-active-text: #c4b5fd;
+		--vw-user-bg: #1a2540;
+		--vw-user-border: #60a5fa;
+		--vw-ok: #34d399;
+		--vw-ok-bg: #1a3028;
+		--vw-ok-border: #2a5040;
+		--vw-ok-text: #6ee7b7;
+		--vw-warn-bg: #2a2210;
+		--vw-warn-border: #f59e0b;
+		--vw-warn-strong: #fbbf24;
+		--vw-warn-text: #fcd34d;
+		--vw-warn-heading: #fcd34d;
+		--vw-warn-deep: #fde68a;
+		--vw-error-bg: #2a1518;
+		--vw-error-border: #f87171;
+		--vw-error-soft: #5c2a2e;
+		--vw-danger: #f87171;
+		--vw-danger-hover: #ef4444;
+		--vw-tool-error-border: #5c2a2e;
+		--vw-diff-add-bg: #1a3028;
+		--vw-diff-add-text: #6ee7b7;
+		--vw-diff-del-bg: #2a1518;
+		--vw-diff-del-text: #fca5a5;
+		--vw-btn-bg: #2a2745;
+		--vw-btn-border: #3d3860;
+		--vw-btn-text: #d4cfe6;
+		--vw-btn-hover-bg: #332f52;
+		--vw-btn-hover-border: #4a4570;
+		--vw-btn-hover-text: #a78bfa;
+		--vw-btn-primary-bg: #a78bfa;
+		--vw-btn-primary-border: #a78bfa;
+		--vw-btn-primary-text: #0f0e17;
+		--vw-btn-primary-hover-bg: #c4b5fd;
+		--vw-input-border: #3d3860;
+		--vw-input-text: #e8e4f0;
+		--vw-table-alt-bg: #16142a;
+	}
+}
+
+/* ========== ГЛОБАЛЬНЫЕ MICRO-INTERACTIONS (emil-design-eng) ========== */
+/* Тактильный отклик: все интерактивные элементы сжимаются при нажатии */
+.vibewp-wrap button:active:not(:disabled),
+.vibewp-wrap .vw-btn:active:not(:disabled),
+.vibewp-wrap a:active {
+	transform: scale(0.97);
+}
+/* Плавный переход transform для всех кнопок */
+.vibewp-wrap button,
+.vibewp-wrap .vw-btn,
+.vibewp-wrap .vw-filter-btn,
+.vibewp-wrap .vw-mode-seg-btn,
+.vibewp-wrap .vw-agent-option,
+.vibewp-wrap .vw-chat-list li,
+.vibewp-wrap .vw-quick-action {
+	transition-timing-function: var(--vw-ease-out);
+}
+/* Уважение к prefers-reduced-motion */
+@media (prefers-reduced-motion: reduce) {
+	.vibewp-wrap *,
+	.vibewp-wrap *::before,
+	.vibewp-wrap *::after {
+		animation-duration: 0.01ms !important;
+		animation-iteration-count: 1 !important;
+		transition-duration: 0.01ms !important;
+	}
+}
+/* Hover только для устройств с курсором (emil: touch device hover states) */
+@media (hover: hover) and (pointer: fine) {
+	.vibewp-wrap .vw-chat-list li:hover {
+		transform: translateX(2px);
+	}
+}
+
+/* ========== СКРЫТИЕ / БЕЙДЖИ ========== */
+.vibewp-wrap [hidden] { display: none !important; }
+.vibewp-badge { background: var(--vw-accent); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 4px; vertical-align: middle; font-weight: 500; }
+.vibewp-badge-plan { margin-left: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-size: 10px; padding: 2px 6px; }
+/* Плашка тарифа — кнопка (открывает окно с тарифом). Нормализуем нативный
+   <button> из wp-admin: он несёт рамку, box-shadow, min-height и line-height 2. */
+button.vibewp-badge-plan { border: 0; box-shadow: none; min-height: 0; font: inherit; font-size: 10px; font-weight: 500; line-height: 1.4; padding: 2px 6px; cursor: pointer; transition: filter .12s; }
+button.vibewp-badge-plan:hover { filter: brightness(.93); }
+button.vibewp-badge-plan:focus-visible { outline: 2px solid var(--vw-accent); outline-offset: 2px; }
+/* П.1 (раунд 2): суффикс редакции (Lite/Pro) — мелкая надстрочная подпись в
+   правом верхнем углу текстового лого VibeCodeWP, без обводки и фона. Он НЕ
+   спорит с плашкой тарифа (залитой, показывает Free/Standard/Pro/Enterprise). */
+.vw-edition-chip {
+	display: inline-block;
+	margin-left: 4px;
+	padding: 0;
+	font-size: 9px;
+	font-weight: 700;
+	letter-spacing: 1px;
+	text-transform: uppercase;
+	line-height: 1;
+	color: var(--vw-text-muted);
+	background: none;
+	position: relative;
+	top: -0.55em;
+	vertical-align: baseline;
+}
+/* Цвет плашки по тарифу: Free — нейтральный, дальше — по нарастающей.
+   Двойной класс нужен, чтобы перебить .vibewp-badge, переопределённый ниже. */
+.vibewp-badge.vibewp-badge-plan--free { background: var(--vw-bg-muted); color: var(--vw-text-muted); }
+.vibewp-badge.vibewp-badge-plan--standard { background: var(--vw-accent); color: #fff; }
+.vibewp-badge.vibewp-badge-plan--business { background: #7c3aed; color: #fff; }
+.vibewp-badge.vibewp-badge-plan--enterprise { background: #0f766e; color: #fff; }
+.vibewp-badge.vibewp-badge-plan--canceled { background: var(--vw-error-bg); border: 1px solid var(--vw-error-border); color: var(--vw-text-body); }
+/* Неактивная подписка: plan_slug() различает причины (expired/past_due/suspended)
+   и должен красить плашку так же, как отменённая, — текст разный, сигнал один. */
+.vibewp-badge.vibewp-badge-plan--expired,
+.vibewp-badge.vibewp-badge-plan--past_due,
+.vibewp-badge.vibewp-badge-plan--suspended { background: var(--vw-error-bg); border: 1px solid var(--vw-error-border); color: var(--vw-text-body); }
+
+/* ========== НАВИГАЦИЯ (левая узкая полоса) ========== */
+.vw-nav {
+	width: 64px;
+	min-width: 64px;
+	background: var(--vw-bg-nav);
+	border-right: 1px solid var(--vw-border);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	padding: 12px 0;
+	gap: 4px;
+	overflow-y: auto;
+	z-index: 10;
+}
+.vw-nav-brand {
+	width: 40px;
+	height: 40px;
+	margin-bottom: 16px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.vw-nav-logo {
+	width: 36px;
+	height: 36px;
+	display: block;
+	object-fit: contain;
+}
+.vw-nav-items {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+.vw-nav-bottom {
+	margin-top: auto;
+}
+.vw-nav-item {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 10px 0 6px;
+	cursor: pointer;
+	color: var(--vw-text-faint);
+	transition: color .15s, background .15s;
+	border-radius: 0;
+	position: relative;
+	gap: 3px;
+}
+.vw-nav-item:hover {
+	color: var(--vw-text-body);
+	background: var(--vw-bg-hover);
+}
+.vw-nav-item--active {
+	color: var(--vw-accent);
+}
+.vw-nav-item--active::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 50%;
+	transform: translateY(-50%);
+	width: 3px;
+	height: 24px;
+	background: var(--vw-accent);
+	border-radius: 0 3px 3px 0;
+}
+.vw-nav-item svg {
+	width: 20px;
+	height: 20px;
+	flex-shrink: 0;
+}
+.vw-nav-label {
+	font-size: 9px;
+	font-weight: 500;
+	letter-spacing: .3px;
+	white-space: nowrap;
+}
+.vw-nav-divider {
+	width: 32px;
+	height: 1px;
+	background: var(--vw-border);
+	margin: 8px 0;
+}
+
+/* ========== ПАНЕЛЬ СПИСКА ЧАТОВ ========== */
+.vw-chatlist-panel {
+	width: 280px;
+	min-width: 280px;
+	background: var(--vw-bg-panel);
+	border-right: 1px solid var(--vw-border);
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+}
+.vw-chatlist-header {
+	padding: 16px 14px 12px;
+	border-bottom: 1px solid var(--vw-border);
+}
+/* Бренд в шапке списка чатов */
+.vw-chatlist-brand {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 14px;
+}
+.vw-chatlist-logo {
+	border-radius: 6px;
+	flex-shrink: 0;
+}
+.vw-chatlist-title {
+	font-size: 16px;
+	font-weight: 700;
+	color: var(--vw-text);
+	letter-spacing: -0.03em;
+}
+/* Кнопка (i) — справка; живёт в футере чатлиста, слева от настроек (п.1). */
+.vw-chatlist-info-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 20%;
+	min-width: 34px;
+	border-radius: var(--vw-radius-sm);
+	border: 1px solid var(--vw-border);
+	background: var(--vw-bg-subtle);
+	color: var(--vw-text-muted);
+	text-decoration: none;
+	transition: transform var(--vw-duration-fast) var(--vw-ease-out),
+			border-color var(--vw-duration-normal) var(--vw-ease-out),
+			color var(--vw-duration-fast) ease,
+			background var(--vw-duration-normal) var(--vw-ease-out),
+			box-shadow var(--vw-duration-normal) var(--vw-ease-out);
+}
+.vw-chatlist-info-btn:hover {
+	border-color: var(--vw-accent);
+	color: var(--vw-accent);
+	background: var(--vw-accent-light);
+	box-shadow: var(--vw-shadow-sm);
+}
+.vw-chatlist-info-btn:active { transform: scale(0.95); box-shadow: none; }
+/* Футер списка чатов: (i) 20% ширины + кнопка настроек 80% (п.1). */
+.vw-chatlist-footer {
+	margin-top: auto;
+	padding: 12px 14px;
+	border-top: 1px solid var(--vw-border);
+	display: flex;
+	align-items: stretch;
+	gap: 8px;
+}
+.vw-chatlist-footer .vw-btn-settings-link {
+	flex: 1;
+	min-width: 0;
+}
+.vw-btn-settings-link {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 10px 16px;
+	background: var(--vw-bg-subtle);
+	color: var(--vw-text-muted);
+	border: 1px solid var(--vw-border);
+	border-radius: var(--vw-radius-sm);
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: none;
+	transition: transform var(--vw-duration-fast) var(--vw-ease-out),
+			background var(--vw-duration-normal) var(--vw-ease-out),
+			color var(--vw-duration-fast) ease,
+			border-color var(--vw-duration-normal) var(--vw-ease-out),
+			box-shadow var(--vw-duration-normal) var(--vw-ease-out);
+}
+.vw-btn-settings-link:hover {
+	background: var(--vw-bg-hover);
+	color: var(--vw-text);
+	border-color: var(--vw-accent);
+	box-shadow: var(--vw-shadow-sm);
+}
+.vw-btn-settings-link:active { transform: scale(0.97); box-shadow: none; }
+.vw-btn-settings-link svg {
+	flex-shrink: 0;
+}
+.vw-btn-new-chat {
+	width: 100%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+	padding: 10px 16px;
+	background: var(--vw-brand-gradient);
+	color: #fff;
+	border: none;
+	border-radius: var(--vw-radius-md);
+	/* Ядро WP (buttons.css) навязывает button'ам Helvetica — наследуем шрифт панели. */
+	font-family: inherit;
+	font-size: 14px;
+	font-weight: 600;
+	line-height: 1.2;
+	cursor: pointer;
+	transition: transform var(--vw-duration-fast) var(--vw-ease-out),
+			box-shadow var(--vw-duration-normal) var(--vw-ease-out),
+			opacity var(--vw-duration-fast) ease;
+	box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25), 0 1px 3px rgba(124, 58, 237, 0.15);
+	margin: 0 auto 12px !important; /* перебиваем margin ядра WP для .wrap .button */
+}
+.vw-btn-new-chat svg { flex-shrink: 0; }
+.vw-btn-new-chat:hover { opacity: .92; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35), 0 2px 4px rgba(124, 58, 237, 0.2); }
+.vw-btn-new-chat:active { transform: scale(.96); box-shadow: 0 1px 4px rgba(124, 58, 237, 0.2); }
+.vw-search-box {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	background: var(--vw-bg-subtle);
+	border: 1px solid var(--vw-border);
+	border-radius: var(--vw-radius-sm);
+	margin-bottom: 10px;
+	transition: border-color var(--vw-duration-normal) var(--vw-ease-out),
+			box-shadow var(--vw-duration-normal) var(--vw-ease-out);
+}
+.vw-search-box:focus-within {
+	border-color: var(--vw-accent);
+	box-shadow: 0 0 0 2px var(--vw-accent-light);
+}
+.vw-search-box svg { color: var(--vw-text-faint); flex-shrink: 0; }
+/* Специфичнее, чем input[type=search] в ядре WP (forms.css) — иначе фон остаётся белым в тёмной теме. */
+.vw-search-box input.vw-search-input[type="search"] {
+	-webkit-appearance: none;
+	appearance: none;
+	border: none;
+	background: transparent;
+	outline: none;
+	box-shadow: none;
+	font-size: 13px;
+	color: var(--vw-text-body);
+	width: 100%;
+	line-height: 1.3;
+	/* !important — перебить forms.css ядра WP (margin/padding по высоте инпута). */
+	margin: 0 !important;
+	padding: 2px 0 !important;
+	min-height: 0;
+}
+.vw-search-box input.vw-search-input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+.vw-search-input::placeholder { color: var(--vw-text-faint); }
+.vw-chat-filters {
+	display: flex;
+	gap: 4px;
+}
+.vw-filter-btn {
+	flex: 1;
+	padding: 5px 8px;
+	background: none;
+	border: 1px solid transparent;
+	border-radius: var(--vw-radius-sm);
+	font-size: 11px;
+	font-weight: 500;
+	color: var(--vw-text-muted);
+	cursor: pointer;
+	transition: transform var(--vw-duration-fast) var(--vw-ease-out),
+			background var(--vw-duration-normal) var(--vw-ease-out),
+			color var(--vw-duration-fast) ease,
+			border-color var(--vw-duration-normal) var(--vw-ease-out);
+}
+.vw-filter-btn:hover { background: var(--vw-bg-hover); color: var(--vw-text-body); }
+.vw-filter-btn:active { transform: scale(0.95); }
+.vw-filter-btn--active {
+	background: var(--vw-accent-light);
+	color: var(--vw-accent);
+	border-color: var(--vw-accent);
+	box-shadow: inset 0 1px 2px rgba(124, 58, 237, 0.08);
+}
+.vw-chatlist-body {
+	flex: 1;
+	overflow-y: auto;
+	padding: 8px 0;
+}
+.vw-chatlist-group { margin-bottom: 4px; }
+.vw-chatlist-group-label {
+	padding: 6px 14px;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--vw-text-faint);
+	text-transform: uppercase;
+	letter-spacing: .5px;
+}
+.vw-chatlist-archived summary {
+	cursor: pointer;
+	list-style: none;
+}
+.vw-chatlist-archived summary::-webkit-details-marker { display: none; }
+.vw-chat-list {
+	list-style: none;
+	margin: 0;
+	padding: 0 8px;
+}
+.vw-chat-list li {
+	position: relative;
+	padding: 10px 12px;
+	border-radius: var(--vw-radius-md);
+	cursor: pointer;
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	gap: 6px;
+	margin-bottom: 2px;
+	transition: background var(--vw-duration-fast) var(--vw-ease-out),
+			transform var(--vw-duration-normal) var(--vw-ease-out),
+			box-shadow var(--vw-duration-normal) var(--vw-ease-out);
+	font-size: 13px;
+	color: var(--vw-text-body);
+}
+.vw-chat-list li:hover { background: var(--vw-bg-hover); }
+.vw-chat-list li.active {
+	background: var(--vw-active-bg);
+	color: var(--vw-active-text);
+	font-weight: 600;
+	box-shadow: inset 0 0 0 1px var(--vw-accent, rgba(124, 58, 237, 0.2));
+}
+/* Иконка агента в списке чатов. */
+.vw-chat-agent-icon {
+	width: 20px;
+	height: 20px;
+	border-radius: 4px;
+	object-fit: cover;
+	flex-shrink: 0;
+}
+.vw-chat-list li .vibewp-item-title {
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+/* Кнопки-иконки нового дизайна в списке чатов (SVG вместо эмодзи).
+   display:none без наведения — иначе место под иконки срезает заголовки чатов.
+   Звёздка избранного показана отдельно (позиционируется абсолютно, ширину не занимает). */
+.vw-chat-list li .vibewp-item-actions { display: none; gap: 2px; }
+.vw-chat-list li:hover .vibewp-item-actions { display: inline-flex; }
+.vw-chat-list li .vibewp-item-actions .vibewp-item-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	padding: 0;
+	/* Не «кнопки», а голые иконки: сбрасываем стили button из buttons.css ядра WP. */
+	background: none;
+	border: none;
+	border-radius: 0;
+	color: var(--vw-text-faint);
+	transition: color .12s;
+}
+.vw-chat-list li .vibewp-item-actions .vibewp-item-btn svg { display: block; }
+.vw-chat-list li .vibewp-item-actions .vibewp-item-btn:hover { color: var(--vw-text-body); }
+.vibewp-item-btn--delete:hover { color: var(--vw-danger) !important; }
+/* Индикатор избранного: постоянная звёздка в правом поле строки, при наведении
+   уступает место кнопкам действий. */
+.vw-chat-list li.is-fav::before {
+	content: '★';
+	position: absolute;
+	right: 12px;
+	top: 50%;
+	transform: translateY(-50%);
+	color: #eab308;
+	font-size: 13px;
+	line-height: 1;
+}
+.vw-chat-list li.is-fav { padding-right: 26px; }
+.vw-chat-list li.is-fav:hover { padding-right: 12px; }
+.vw-chat-list li.is-fav:hover::before { content: none; }
+.vw-chat-list li.vibewp-empty-list {
+	color: var(--vw-text-faint);
+	font-size: 12px;
+	justify-content: center;
+	padding: 20px 12px;
+}
+
+/* Полоса использования */
+.vw-usage-bar {
+	padding: 12px 14px;
+	border-top: 1px solid var(--vw-border);
+}
+.vw-usage-info {
+	display: flex;
+	justify-content: space-between;
+	font-size: 11px;
+	margin-bottom: 6px;
+}
+.vw-usage-label { color: var(--vw-text-faint); }
+.vw-usage-value { color: var(--vw-text-muted); font-weight: 600; }
+.vw-usage-track {
+	height: 4px;
+	background: var(--vw-bg-muted);
+	border-radius: 4px;
+	overflow: hidden;
+}
+.vw-usage-fill {
+	height: 100%;
+	background: var(--vw-brand-gradient);
+	border-radius: 4px;
+	transition: width .3s;
+}
+
+/* ========== ОСНОВНАЯ ОБЛАСТЬ ========== */
+.vw-main {
+	flex: 1;
+	display: flex;
+	flex-direction: column;
+	overflow: hidden;
+	background: var(--vw-bg-app);
+	min-width: 0;
+}
+
+/* Предупреждение */
+.vw-warn-bar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 10px 20px;
+	background: var(--vw-warn-bg);
+	color: var(--vw-warn-deep);
+	border-bottom: 1px solid var(--vw-warn-border);
+	font-size: 13px;
+}
+.vw-warn-bar svg { color: var(--vw-warn-strong); flex-shrink: 0; }
+
+/* Шапка чата */
+.vw-chat-head {
+	padding: 12px 20px;
+	border-bottom: 1px solid var(--vw-border);
+	background: var(--vw-bg-panel);
+	display: flex;
+	justify-content: space-between;
+	align-items: flex-start;
+	gap: 12px;
+	flex-wrap: wrap;
+	box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+.vw-chat-head-left { min-width: 0; flex: 1; }
+.vw-chat-head-breadcrumb {
+	font-size: 11px;
+	color: var(--vw-text-faint);
+	margin-bottom: 2px;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+.vw-breadcrumb-agent { color: var(--vw-accent); font-weight: 600; }
+.vw-breadcrumb-sep { opacity: .5; }
+.vw-chat-title {
+	font-weight: 700;
+	font-size: 16px;
+	color: var(--vw-text);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	letter-spacing: -0.02em;
+}
+.vw-chat-head-right {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-shrink: 0;
+}
+.vw-agent-badge {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 12px;
+	background: var(--vw-bg-subtle);
+	border: 1px solid var(--vw-border);
+	border-radius: var(--vw-radius-xl);
+	font-size: 12px;
+	box-shadow: var(--vw-shadow-sm);
+	transition: box-shadow var(--vw-duration-normal) var(--vw-ease-out);
+}
+.vw-agent-badge:hover { box-shadow: var(--vw-shadow-md); }
+.vw-agent-avatar {
+	width: 24px;
+	height: 24px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: #fff;
+}
+.vw-agent-avatar--wp { background: linear-gradient(135deg, #7c3aed, #3b82f6); }
+.vw-agent-avatar--lg { width: 40px; height: 40px; }
+.vw-agent-name { font-weight: 600; color: var(--vw-text); }
+.vw-agent-status-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: 50%;
+	background: var(--vw-ok);
+}
+/* П.3: редакция в подписи агента (WP Agent Pro/Lite) — приглушённый суффикс. */
+.vw-agent-edition {
+	margin-left: 5px;
+	font-size: 10px;
+	font-weight: 700;
+	letter-spacing: .8px;
+	text-transform: uppercase;
+	color: var(--vw-text-muted);
+}
+/* П.3: кружок здоровья агента — красный пульсирует, когда что-то не так
+   (транспорт не настроен, шлюз вернул ошибку/блокировку, дневной лимит исчерпан). */
+.vw-agent-status-dot--err {
+	background: var(--vw-danger);
+	animation: vw-dot-alert 1.8s ease-in-out infinite;
+}
+@keyframes vw-dot-alert {
+	0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .30); }
+	50% { box-shadow: 0 0 0 4px rgba(239, 68, 68, .12); }
+}
+.vw-chat-actions {
+	display: flex;
+	gap: 4px;
+}
+.vw-btn-icon {
+	width: 32px;
+	height: 32px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: 1px solid var(--vw-border);
+	border-radius: var(--vw-radius-sm);
+	color: var(--vw-text-muted);
+	cursor: pointer;
+	transition: transform var(--vw-duration-fast) var(--vw-ease-out),
+			background var(--vw-duration-normal) var(--vw-ease-out),
+			color var(--vw-duration-fast) ease,
+			border-color var(--vw-duration-normal) var(--vw-ease-out),
+			box-shadow var(--vw-duration-normal) var(--vw-ease-out);
+}
+.vw-btn-icon:hover { background: var(--vw-bg-hover); color: var(--vw-text-body); border-color: var(--vw-border-strong); box-shadow: var(--vw-shadow-sm); }
+.vw-btn-icon:active:not(:disabled) { transform: scale(0.92); box-shadow: none; }
+.vw-btn-icon:disabled { opacity: .4; cursor: default; }
+.vw-btn-icon:disabled:hover { background: none; color: var(--vw-text-muted); box-shadow: none; }
+.vw-btn-icon--danger:hover { color: var(--vw-danger); border-color: var(--vw-danger); }
+/* Звёздка «избранное» в шапке чата: активная — залитая янтарная. */
+.vw-btn-icon--star:disabled { display: none; }
+.vw-btn-icon--star.vw-fav-on:not(:disabled) { color: #eab308; border-color: rgba(234, 179, 8, .55); }
+.vw-btn-icon--star.vw-fav-on:not(:disabled):hover { color: #eab308; border-color: #eab308; }
+/* П.4 (раунд 3): «Откат действий» — компактная вертикальная карточка в паре
+   с Sandbox (vw-panel-cards, два в ряд). Активное состояние (есть изменения)
+   подсвечивается акцентом и счётчиком. */
+.vw-btn-files {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 8px;
+	background: var(--vw-bg-subtle);
+	border: 1px solid var(--vw-border);
+	border-radius: var(--vw-radius-md);
+	color: inherit;
+	font: inherit;
+	text-align: center;
+	cursor: pointer;
+	transition: transform var(--vw-duration-fast) var(--vw-ease-out),
+			border-color var(--vw-duration-normal) var(--vw-ease-out),
+			background var(--vw-duration-normal) var(--vw-ease-out),
+			box-shadow var(--vw-duration-normal) var(--vw-ease-out);
+}
+.vw-btn-files-icon {
+	width: 32px;
+	height: 32px;
+	border-radius: var(--vw-radius-sm);
+	background: var(--vw-brand-gradient);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	box-shadow: 0 2px 6px rgba(124, 58, 237, 0.2);
+}
+.vw-btn-files-info { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.vw-btn-files-label { font-size: 12px; font-weight: 600; color: var(--vw-text-body); line-height: 1.3; }
+.vw-btn-files:hover:not(:disabled) { border-color: var(--vw-accent); background: var(--vw-bg-hover); box-shadow: var(--vw-shadow-sm); }
+.vw-btn-files:active:not(:disabled) { transform: scale(0.96); box-shadow: none; }
+.vw-btn-files:focus-visible { outline: 2px solid var(--vw-accent); outline-offset: 2px; }
+.vw-btn-files:disabled { opacity: .4; cursor: default; }
+.vw-btn-files--active:not(:disabled) {
+	border-color: var(--vw-accent);
+	background: var(--vw-accent-light);
+	font-weight: 600;
+}
+.vw-btn-files--active:not(:disabled):hover { border-color: var(--vw-accent-strong); }
+.vw-btn-files--active:not(:disabled) .vw-btn-files-label { color: var(--vw-accent); }
+.vw-btn-files-count {
+	min-width: 18px;
+	height: 18px;
+	padding: 0 5px;
+	border-radius: 9px;
+	background: var(--vw-accent);
+	color: var(--vw-accent-contrast, #fff);
+	font-size: 10px;
+	font-weight: 700;
+	line-height: 1;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+/* ========== СООБЩЕНИЯ ========== */
+.vw-messages {
+	flex: 1;
+	overflow-y: auto;
+	padding: 20px;
+	min-height: 200px;
+}
+.vw-empty-state {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 80px 20px;
+	text-align: center;
+	animation: vw-empty-enter 400ms var(--vw-ease-out);
+}
+@keyframes vw-empty-enter {
+	from { opacity: 0; transform: translateY(12px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+.vw-empty-icon {
+	color: var(--vw-text-faint);
+	margin-bottom: 16px;
+	opacity: .4;
+	animation: vw-empty-float 3s ease-in-out infinite;
+}
+@keyframes vw-empty-float {
+	0%, 100% { transform: translateY(0); }
+	50% { transform: translateY(-4px); }
+}
+.vw-empty-title { font-size: 16px; font-weight: 600; color: var(--vw-text-muted); margin: 0 0 6px; letter-spacing: -0.01em; }
+.vw-empty-hint { font-size: 13px; color: var(--vw-text-faint); margin: 0; }
+.vw-empty-hint em { font-style: normal; color: var(--vw-text-muted); }
+
+.vibewp-msg {
+	margin-bottom: 16px;
+	padding: 14px 18px;
+	border-radius: var(--vw-radius-lg);
+	max-width: 860px;
+	line-height: 1.6;
+	word-wrap: break-word;
+	animation: vw-msg-enter var(--vw-duration-slow) var(--vw-ease-out);
+}
+@keyframes vw-msg-enter {
+	from { opacity: 0; transform: translateY(6px); }
+	to { opacity: 1; transform: translateY(0); }
+}
+.vibewp-msg-user {
+	background: var(--vw-user-bg);
+	border-left: 3px solid var(--vw-user-border);
+	margin-left: auto;
+}
+.vibewp-msg-assistant {
+	background: var(--vw-bg-card);
+	border: 1px solid var(--vw-border);
+}
+.vibewp-msg-tool {
+	background: var(--vw-bg-subtle);
+	border-left: 3px solid var(--vw-border-faint);
+	font-size: 12px;
+}
+.vibewp-msg-error {
+	background: var(--vw-error-bg);
+	border-left: 3px solid var(--vw-error-border);
+}
+.vibewp-msg-role {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 11px;
+	text-transform: uppercase;
+	color: var(--vw-text-faint);
+	letter-spacing: .5px;
+	margin-bottom: 6px;
+	font-weight: 600;
+}
+/* Аватары внутри пузыря сообщения: flex-строка с ролью. */
+.vw-msg-avatar {
+	width: 28px;
+	height: 28px;
+	border-radius: 50%;
+	object-fit: cover;
+	flex-shrink: 0;
+	align-self: flex-start;
+}
+.vibewp-msg-body pre {
+	background: var(--vw-bg-code);
+	color: var(--vw-code-text);
+	padding: 14px;
+	border-radius: 8px;
+	overflow-x: auto;
+	font-size: 13px;
+	line-height: 1.5;
+	max-height: 400px;
+	overflow-y: auto;
+}
+.vibewp-msg-body code {
+	background: var(--vw-bg-muted);
+	color: var(--vw-text-body);
+	padding: 2px 6px;
+	border-radius: 4px;
+	font-size: 12px;
+}
+.vibewp-msg-body pre code { background: none; padding: 0; color: var(--vw-code-text); }
+
+/* ========== Markdown в пузырях сообщений (п.72-UI) ========== */
+/* Перебиваем глобальные стили WP-админки (у них h1/h2 крупные), размеры прибираем под лентой. */
+.vibewp-msg-body .vw-md-p { margin: 0 0 10px; }
+.vibewp-msg-body .vw-md-p:last-child { margin-bottom: 0; }
+.vibewp-msg-body .vw-md-h { margin: 16px 0 8px; font-weight: 700; line-height: 1.3; color: var(--vw-text-heading); }
+.vibewp-msg-body h1.vw-md-h { font-size: 19px; }
+.vibewp-msg-body h2.vw-md-h { font-size: 17px; }
+.vibewp-msg-body h3.vw-md-h { font-size: 15px; }
+.vibewp-msg-body h4.vw-md-h, .vibewp-msg-body h5.vw-md-h, .vibewp-msg-body h6.vw-md-h { font-size: 14px; }
+.vibewp-msg-body .vw-md-h:first-child { margin-top: 0; }
+.vibewp-msg-body .vw-md-ul, .vibewp-msg-body .vw-md-ol { margin: 0 0 10px; padding-left: 24px; }
+.vibewp-msg-body .vw-md-ul { list-style: disc; }
+.vibewp-msg-body .vw-md-ol { list-style: decimal; }
+.vibewp-msg-body .vw-md-ul ul, .vibewp-msg-body .vw-md-ol ol, .vibewp-msg-body .vw-md-ul ol, .vibewp-msg-body .vw-md-ol ul { margin: 4px 0 0; }
+.vibewp-msg-body .vw-md-ul li, .vibewp-msg-body .vw-md-ol li { margin: 3px 0; }
+.vibewp-msg-body .vw-md-quote { margin: 10px 0; padding: 6px 14px; border-left: 3px solid var(--vw-accent); background: var(--vw-bg-subtle); color: var(--vw-text-muted); border-radius: 0 8px 8px 0; }
+.vibewp-msg-body .vw-md-hr { border: none; border-top: 1px solid var(--vw-border); margin: 14px 0; }
+.vibewp-msg-body .vw-md-a { color: var(--vw-accent); text-decoration: underline; word-break: break-word; }
+.vibewp-msg-body .vw-md-a:hover { color: var(--vw-accent-strong); }
+.vibewp-msg-body .vw-md-code { font-family: 'SF Mono', Menlo, Consolas, monospace; }
+/* Кнопка-ссылка на результат («где посмотреть / где выполнить») — п. RESULT LINK. */
+.vibewp-msg-body .vw-result-btn { display: inline-flex; align-items: center; gap: 7px; margin: 6px 0 2px; padding: 8px 15px; max-width: 100%; background: var(--vw-accent); color: var(--vw-accent-contrast); border-radius: var(--vw-radius-full); font-size: 13px; font-weight: 600; line-height: 1.25; text-decoration: none; box-shadow: 0 1px 2px rgba(0,0,0,.14); transition: background .15s ease, transform .05s ease; }
+/* Стек кнопок-результатов: абзац из нескольких ссылок (результат + редактор). */
+.vibewp-msg-body .vw-result-btns { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin: 6px 0 2px; }
+.vibewp-msg-body .vw-result-btns .vw-result-btn { margin: 0; }
+.vibewp-msg-body .vw-result-btn:hover { background: var(--vw-accent-strong); color: var(--vw-accent-contrast); }
+.vibewp-msg-body .vw-result-btn:active { transform: translateY(1px); }
+.vibewp-msg-body .vw-result-btn .vw-result-ico { flex: 0 0 auto; opacity: .92; }
+.vibewp-msg-body .vw-result-btn .vw-result-label { overflow-wrap: anywhere; }
+/* Бейдж «Нужно уточнение»: замена протокольного маркера [Clarification required]. */
+.vibewp-msg-body .vw-clarify-badge { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 8px; padding: 4px 12px; border-radius: var(--vw-radius-full); background: var(--vw-warn-bg); border: 1px solid var(--vw-warn-border); color: var(--vw-warn-text); font-size: 12px; font-weight: 600; line-height: 1.4; }
+.vibewp-msg-body .vw-md-del { color: var(--vw-text-faint); }
+.vibewp-msg-body .vw-md-tablewrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--vw-border); border-radius: 10px; }
+.vibewp-msg-body .vw-md-table { border-collapse: collapse; width: 100%; font-size: 13px; }
+.vibewp-msg-body .vw-md-table th, .vibewp-msg-body .vw-md-table td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--vw-border); border-right: 1px solid var(--vw-border-faint); vertical-align: top; }
+.vibewp-msg-body .vw-md-table th:last-child, .vibewp-msg-body .vw-md-table td:last-child { border-right: none; }
+.vibewp-msg-body .vw-md-table thead th { background: var(--vw-bg-muted); color: var(--vw-text-heading); font-weight: 700; text-transform: none; border-bottom: 1px solid var(--vw-border-strong); white-space: nowrap; }
+.vibewp-msg-body .vw-md-table tbody tr:nth-child(even) { background: var(--vw-table-alt-bg); }
+.vibewp-msg-body .vw-md-table tbody tr:last-child td { border-bottom: none; }
+.vibewp-rtl .vibewp-msg-body .vw-md-ul, .vibewp-rtl .vibewp-msg-body .vw-md-ol { padding-left: 0; padding-right: 24px; }
+.vibewp-rtl .vibewp-msg-body .vw-md-quote { border-left: none; border-right: 3px solid var(--vw-accent); border-radius: 8px 0 0 8px; }
+
+/* Плашка инструмента */
+.vibewp-tool {
+	border: 1px solid var(--vw-border);
+	border-radius: 10px;
+	background: var(--vw-bg-card);
+	overflow: hidden;
+}
+.vibewp-tool summary {
+	list-style: none;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	user-select: none;
+}
+.vibewp-tool summary::-webkit-details-marker { display: none; }
+.vibewp-tool summary:hover { background: var(--vw-bg-hover); }
+.vibewp-tool-status {
+	width: 18px; height: 18px; line-height: 18px;
+	border-radius: 50%;
+	text-align: center;
+	font-size: 10px; font-weight: 700;
+	color: #fff;
+	flex-shrink: 0;
+}
+.vibewp-tool-status.ok { background: var(--vw-ok); }
+/* --vw-muted не определён ни в одной теме — нейтральный кружок был невидимым. */
+.vibewp-tool-status.neutral { background: var(--vw-text-faint); }
+/* Янтарный — для ограничений системы и спорного ревью, но НЕ крестик: крестик
+   означает настоящую ошибку и живёт только на красном. */
+.vibewp-tool-status.blocked,
+.vibewp-tool-status.warn { background: var(--vw-warn-strong); }
+.vibewp-tool-status.fail { background: var(--vw-danger); }
+.vibewp-tool-status.pending {
+	background: transparent;
+	border: 2px solid var(--vw-text-faint);
+	color: var(--vw-text-faint);
+	line-height: 14px;
+	animation: vw-status-pulse 1.4s ease-in-out infinite;
+}
+@keyframes vw-status-pulse {
+	0%, 100% { opacity: 1; }
+	50% { opacity: .35; }
+}
+/* Короткая человеческая причина рядом с подписью шага. */
+.vibewp-tool-note {
+	color: var(--vw-text-faint);
+	font-size: 11px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.vibewp-tool-warn .vibewp-tool-note { color: var(--vw-warn-text); }
+.vibewp-tool-name {
+	/* Подписи теперь человеческие («Смотрит страницу»), поэтому не моноширинный
+	   идентификатор и не акцентный цвет: это текст шага, а не имя функции. */
+	font-weight: 600;
+	color: var(--vw-text-body);
+	font-size: 12px;
+}
+.vibewp-tool-path {
+	font-family: 'SF Mono', Menlo, Consolas, monospace;
+	color: var(--vw-text-faint);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: 12px;
+}
+.vibewp-tool-caret {
+	margin-left: auto;
+	width: 8px; height: 8px;
+	border-right: 2px solid var(--vw-border-faint);
+	border-bottom: 2px solid var(--vw-border-faint);
+	transform: rotate(45deg) translateY(-2px);
+	transition: transform .15s;
+	flex-shrink: 0;
+}
+.vibewp-tool[open] .vibewp-tool-caret { transform: rotate(225deg) translate(-2px, -2px); }
+.vibewp-tool-body { border-top: 1px solid var(--vw-border); }
+.vibewp-tool-body pre {
+	margin: 0;
+	background: var(--vw-bg-subtle);
+	color: var(--vw-text-body);
+	border-radius: 0;
+	max-height: 260px;
+	padding: 10px 12px;
+}
+.vibewp-tool-error { border-color: var(--vw-tool-error-border); }
+.vibewp-tool-warn { border-color: var(--vw-warn-border); }
+.vibewp-tool-compact {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 8px 12px;
+	font-size: 12px;
+}
+
+/* Группа tool-шагов: сворачиваемый блок в Pro-режиме. */
+.vibewp-tool-group {
+	margin-bottom: 16px;
+	max-width: 860px;
+}
+.vibewp-tool-group-details {
+	border: 1px solid var(--vw-border);
+	border-radius: 10px;
+	background: var(--vw-bg-subtle);
+	overflow: hidden;
+}
+.vibewp-tool-group-summary {
+	list-style: none;
+	cursor: pointer;
+	padding: 10px 14px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--vw-text-muted);
+	user-select: none;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.vibewp-tool-group-summary::-webkit-details-marker { display: none; }
+.vibewp-tool-group-summary:hover { background: var(--vw-bg-hover); }
+.vibewp-tool-group-summary::before {
+	content: '›';
+	font-size: 16px;
+	transition: transform .15s;
+	display: inline-block;
+}
+.vibewp-tool-group-details[open] > .vibewp-tool-group-summary::before {
+	transform: rotate(90deg);
+}
+.vibewp-tool-group-body {
+	padding: 0 14px 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+
+/* Код в тексте ответа */
+.vibewp-code {
+	margin: 10px 0;
+	border: 1px solid var(--vw-border-strong);
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--vw-bg-card);
+}
+.vibewp-code summary {
+	list-style: none;
+	cursor: pointer;
+	padding: 8px 12px;
+	background: var(--vw-bg-subtle);
+	display: flex;
+	gap: 8px;
+	align-items: center;
+	user-select: none;
+}
+.vibewp-code summary::-webkit-details-marker { display: none; }
+.vibewp-code-lang {
+	font-family: 'SF Mono', Menlo, Consolas, monospace;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: #fff;
+	background: var(--vw-accent);
+	padding: 2px 8px;
+	border-radius: 4px;
+}
+.vibewp-code-meta { font-size: 12px; color: var(--vw-text-muted); }
+.vibewp-code pre { margin: 0; border-radius: 0; }
+.vibewp-code-copy {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	width: 100%;
+	padding: 6px 12px;
+	border: none;
+	border-top: 1px solid var(--vw-border);
+	background: var(--vw-bg-card);
+	color: var(--vw-text-muted);
+	font-size: 12px;
+	cursor: pointer;
+	transition: background 0.15s, color 0.15s;
+}
+.vibewp-code-copy:hover {
+	background: var(--vw-bg-hover, rgba(0,0,0,0.04));
+	color: var(--vw-text);
+}
+
+/* Размышление агента ([State][Known][Goal][Next][Done]) — сворачиваемый дропдаун */
+.vibewp-thought {
+	margin: 0 0 10px;
+	border: 1px solid var(--vw-border);
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--vw-bg-subtle);
+}
+.vibewp-thought summary {
+	list-style: none;
+	cursor: pointer;
+	padding: 8px 12px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	user-select: none;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--vw-text-muted);
+}
+.vibewp-thought summary::-webkit-details-marker { display: none; }
+.vibewp-thought summary:hover { background: var(--vw-bg-hover); }
+.vibewp-thought-title { font-style: italic; }
+.vibewp-thought-body {
+	border-top: 1px solid var(--vw-border);
+	padding: 10px 12px;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	background: var(--vw-bg-card);
+}
+.vibewp-thought-row { display: flex; gap: 10px; align-items: baseline; }
+.vibewp-thought-label {
+	flex: 0 0 96px;
+	font-size: 11px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: .03em;
+	color: var(--vw-accent);
+}
+.vibewp-thought-val { flex: 1; font-size: 13px; color: var(--vw-text-body); }
+.vibewp-rtl .vibewp-thought-row { flex-direction: row-reverse; }
+
+/* Индикатор обработки */
+.vibewp-processing { display: inline-flex; align-items: center; gap: 6px; color: var(--vw-text-muted); font-style: italic; font-size: 13px; }
+.vibewp-processing .dot {
+	width: 6px; height: 6px; background: var(--vw-accent); border-radius: 50%;
+	animation: vw-pulse 1.4s var(--vw-ease-in-out) infinite;
+}
+.vibewp-processing .dot:nth-child(2) { animation-delay: .15s; }
+.vibewp-processing .dot:nth-child(3) { animation-delay: .3s; }
+@keyframes vw-pulse { 0%, 60%, 100% { opacity: .3; transform: scale(.7); } 30% { opacity: 1; transform: scale(1); } }
+
+/* Чипы «что собирается сделать» */
+.vibewp-next-steps { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 6px; }
+.vibewp-next-step {
+	display: inline-block;
+	padding: 4px 12px;
+	background: var(--vw-info-bg);
+	border: 1px solid var(--vw-info-border);
+	border-radius: var(--vw-radius-full);
+	font-size: 12px;
+	color: var(--vw-accent);
+	transition: transform var(--vw-duration-fast) var(--vw-ease-out),
+			background var(--vw-duration-normal) var(--vw-ease-out);
+}
+.vibewp-next-step:hover { transform: scale(1.02); }
+.vibewp-next-step b { font-weight: 600; color: var(--vw-accent-strong); }
+
+/* ========== КОМПОЗЕР ========== */
+.vw-composer {
+	padding: 12px 20px 16px;
+	border-top: 1px solid var(--vw-border);
+	background: var(--vw-bg-panel);
+}
+.vw-composer-inputwrap {
+	position: relative;
+}
+.vw-composer-input {
+	width: 100%;
+	padding: 12px 40px 12px 16px;
+	font-family: inherit;
+	font-size: 14px;
+	background: var(--vw-bg-input);
+	color: var(--vw-input-text);
+	border: 1px solid var(--vw-border);
+	border-radius: var(--vw-radius-lg);
+	resize: vertical;
+	min-height: 48px;
+	max-height: 200px;
+	line-height: 1.5;
+	transition: border-color var(--vw-duration-normal) var(--vw-ease-out),
+			box-shadow var(--vw-duration-slow) var(--vw-ease-spring);
+}
+.vw-composer-input:focus {
+	border-color: var(--vw-accent);
+	outline: none;
+	box-shadow: 0 0 0 3px var(--vw-accent-light), var(--vw-shadow-sm);
+}
+.vw-composer-input::placeholder { color: var(--vw-text-faint); }
+.vw-composer-bar {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-top: 10px;
+	gap: 12px;
+}
+
+/* Режим в композере (п.7, раунд 3): сегмент-переключатель — все три режима
+   видны сразу, активный залит акцентом, залоченный тарифом приглушён.
+   BYOK (direct) вместо сегментов показывает имя выбранной модели чипом. */
+.vw-composer-model {
+	position: relative;
+	display: flex;
+	align-items: center;
+}
+.vw-mode-btn {
+	display: inline-flex;
+	align-items: center;
+	padding: 4px 10px;
+	background: var(--vw-bg-subtle);
+	border: 1px solid var(--vw-border);
+	border-radius: 999px;
+	color: var(--vw-text-muted);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	cursor: default;
+}
+.vw-mode-label { white-space: nowrap; }
+.vw-mode-seg {
+	display: inline-flex;
+	align-items: center;
+	gap: 2px;
+	padding: 3px;
+	background: var(--vw-bg-muted);
+	border: 1px solid var(--vw-border);
+	border-radius: var(--vw-radius-full);
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.04);
+}
+.vw-mode-seg-btn {
+	display: inline-flex;
+	align-items: center;
+	padding: 5px 14px;
+	background: none;
+	border: none;
+	border-radius: var(--vw-radius-full);
+	color: var(--vw-text-muted);
+	font-family: inherit;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.4;
+	cursor: pointer;
+	white-space: nowrap;
+	transition: background var(--vw-duration-normal) var(--vw-ease-out),
+			color var(--vw-duration-fast) ease,
+			transform var(--vw-duration-fast) var(--vw-ease-out),
+			box-shadow var(--vw-duration-normal) var(--vw-ease-out);
+}
+.vw-mode-seg-btn:hover:not(.active):not(.vw-agent-option--locked) { color: var(--vw-text-body); background: var(--vw-bg-hover); }
+.vw-mode-seg-btn.active {
+	background: var(--vw-accent);
+	color: #fff;
+	box-shadow: 0 2px 6px rgba(124, 58, 237, 0.3), 0 1px 3px rgba(124, 58, 237, 0.2);
+}
+.vw-mode-seg-btn:active:not(.vw-agent-option--locked) { transform: scale(0.95); }
+.vw-mode-seg-btn.vw-agent-option--locked { opacity: .45; cursor: default; }
+
+/* Контролы в композере (модель — слева) */
+.vw-composer-controls {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+/* Правая группа контролов: тогглы + агент + кнопки — прибиты друг к другу */
+.vw-composer-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+/* Селектор агента в композере */
+.vw-composer-agent-wrap {
+	position: relative;
+}
+.vw-composer-agent-btn {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 16px 10px 12px;
+	background: var(--vw-bg-subtle);
+	border: 1px solid var(--vw-border);
+	border-radius: var(--vw-radius-sm);
+	cursor: pointer;
+	transition: transform var(--vw-duration-fast) var(--vw-ease-out),
+			border-color var(--vw-duration-normal) var(--vw-ease-out),
+			background var(--vw-duration-normal) var(--vw-ease-out),
+			box-shadow var(--vw-duration-normal) var(--vw-ease-out);
+	font-size: 12px;
+	color: var(--vw-text);
+	font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+.vw-composer-agent-btn:hover {
+	border-color: var(--vw-accent);
+	background: var(--vw-bg-hover);
+	box-shadow: var(--vw-shadow-sm);
+}
+.vw-composer-agent-btn:active { transform: scale(0.97); box-shadow: none; }
+.vw-composer-agent-btn.vw-agent-active--auto { border-left: 3px solid #10b981; }
+.vw-composer-agent-btn.vw-agent-active--dev { border-left: 3px solid #3b82f6; }
+.vw-composer-agent-btn.vw-agent-active--design { border-left: 3px solid #a855f7; }
+.vw-composer-agent-btn.vw-agent-active--wp { border-left: 3px solid #7c3aed; }
+.vw-composer-agent-btn.vw-agent-active--seo { border-left: 3px solid #f59e0b; }
+.vw-composer-agent-btn.vw-agent-active--content { border-left: 3px solid #06b6d4; }
+.vw-composer-agent-btn.vw-agent-active--debug { border-left: 3px solid #ef4444; }
+
+/* AT-7: виджет авто-рекомендации агента под композером */
+.vw-agent-recommend {
+	padding: 8px 4px 0;
+}
+.vw-agent-recommend[hidden] { display: none; }
+.vw-agent-recommend__inner {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	padding: 8px 12px;
+	background: var(--vw-bg-subtle);
+	border: 1px solid var(--vw-border);
+	border-radius: 10px;
+	font-size: 12px;
+	color: var(--vw-text);
+}
+.vw-agent-recommend__inner img { border-radius: 4px; flex-shrink: 0; }
+.vw-agent-recommend__text { flex: 1 1 auto; min-width: 120px; }
+.vw-agent-recommend__use {
+	border: none;
+	background: var(--vw-accent);
+	color: #fff;
+	border-radius: 6px;
+	padding: 5px 10px;
+	font-size: 12px;
+	cursor: pointer;
+}
+.vw-agent-recommend__keep {
+	border: 1px solid var(--vw-border-strong);
+	background: transparent;
+	color: var(--vw-text-faint);
+	border-radius: 6px;
+	padding: 5px 10px;
+	font-size: 12px;
+	cursor: pointer;
+}
+.vw-agent-icon-img {
+	border-radius: 4px;
+	flex-shrink: 0;
+}
+.vw-agent-name-text {
+	font-weight: 600;
+	white-space: nowrap;
+	padding-left: 4px;
+}
+.vw-agent-chevron {
+	color: var(--vw-text-faint);
+	transition: transform var(--vw-duration-normal) var(--vw-ease-spring);
+}
+.vw-composer-agent-btn.open .vw-agent-chevron {
+	transform: rotate(180deg);
+}
+
+/* Dropdown панель агентов */
+.vw-agent-dropdown {
+	position: absolute;
+	bottom: calc(100% + 6px);
+	left: 0;
+	min-width: 220px;
+	background: var(--vw-bg-panel);
+	border: 1px solid var(--vw-border-strong);
+	border-radius: var(--vw-radius-lg);
+	box-shadow: var(--vw-shadow-lg);
+	padding: 6px;
+	z-index: 100;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	animation: vw-dropdown-enter var(--vw-duration-slow) var(--vw-ease-out);
+	transform-origin: bottom left;
+}
+@keyframes vw-dropdown-enter {
+	from { opacity: 0; transform: scale(0.95) translateY(4px); }
+	to { opacity: 1; transform: scale(1) translateY(0); }
+}
+.vw-agent-dropdown[hidden] {
+	display: none;
+}
+/* Дропдаун для правой панели — появляется под карточкой. */
+.vw-agent-dropdown--panel {
+	bottom: auto;
+	top: calc(100% + 4px);
+	left: 0;
+	right: 0;
+}
+.vw-agent-option {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 8px 10px;
+	background: none;
+	border: 1px solid transparent;
+	border-radius: var(--vw-radius-sm);
+	cursor: pointer;
+	transition: transform var(--vw-duration-fast) var(--vw-ease-out),
+			background var(--vw-duration-normal) var(--vw-ease-out),
+			border-color var(--vw-duration-normal) var(--vw-ease-out);
+	text-align: left;
+	width: 100%;
+}
+.vw-agent-option:hover {
+	background: var(--vw-bg-hover);
+	border-color: var(--vw-border);
+}
+.vw-agent-option:active { transform: scale(0.98); }
+.vw-agent-option.active {
+	background: var(--vw-accent-light);
+	border-color: var(--vw-accent);
+}
+.vw-agent-option-icon {
+	border-radius: 6px;
+	flex-shrink: 0;
+}
+.vw-agent-option-info {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+}
+.vw-agent-option-name {
+	font-weight: 600;
+	font-size: 13px;
+	color: var(--vw-text);
+}
+.vw-agent-option-desc {
+	font-size: 11px;
+	color: var(--vw-text-muted);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+/* Заблокированный агент (недоступен на текущем тарифе) */
+.vw-agent-option--locked {
+	opacity: 0.5;
+	position: relative;
+}
+.vw-agent-option--locked:hover {
+	background: var(--vw-bg-hover);
+	border-color: var(--vw-border);
+}
+.vw-agent-lock-icon {
+	margin-left: auto;
+	flex-shrink: 0;
+	color: var(--vw-text-muted);
+}
+/* SVG наследует display из UA-стиля ненадёжно — прячем замок явно */
+.vw-agent-lock-icon[hidden] {
+	display: none;
+}
+.vw-agent-option--locked .vw-agent-lock-icon {
+	color: var(--vw-text-muted);
+}
+/* Модальное окно для заблокированных фич */
+.vw-modal-overlay {
+	position: fixed;
+	top: 0;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	background: rgba(0, 0, 0, 0.75);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	z-index: 10000;
+	animation: vw-fadeIn 0.2s ease;
+}
+@keyframes vw-fadeIn {
+	from { opacity: 0; }
+	to { opacity: 1; }
+}
+.vw-modal {
+	position: fixed;
+	top: 50%;
+	left: 50%;
+	transform: translate(-50%, -50%);
+	z-index: 10001;
+	/* Фолбэк обязателен: оверлей монтируется в <body>, а переменные тем объявлены
+	   на .vibewp-wrap — без него окно выходило полностью прозрачным. */
+	background: var(--vw-bg-panel, #ffffff);
+	border-radius: var(--vw-radius-lg);
+	box-shadow: var(--vw-shadow-xl);
+	max-width: 720px;
+	width: 90%;
+	max-height: 85vh;
+	overflow-y: auto;
+	animation: vw-slideUp var(--vw-duration-slow) var(--vw-ease-out);
+}
+@keyframes vw-slideUp {
+	from {
+		transform: translate(-50%, -48%);
+		opacity: 0;
+	}
+	to {
+		transform: translate(-50%, -50%);
+		opacity: 1;
+	}
+}
+.vw-modal-header {
+	padding: 24px 24px 0;
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+}
+.vw-modal-icon {
+	width: 48px;
+	height: 48px;
+	border-radius: 12px;
+	background: linear-gradient(135deg, #7c3aed, #3b82f6);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+	color: white;
+	font-size: 24px;
+}
+.vw-modal-title {
+	flex: 1;
+	font-size: 20px;
+	font-weight: 700;
+	color: var(--vw-text, #1a1625);
+	margin: 0;
+	line-height: 1.3;
+}
+.vw-modal-close {
+	background: none;
+	border: none;
+	cursor: pointer;
+	padding: 4px;
+	color: var(--vw-text-muted);
+	transition: color 0.15s;
+	flex-shrink: 0;
+}
+.vw-modal-close:hover {
+	color: var(--vw-text);
+}
+.vw-modal-body {
+	padding: 16px 24px;
+	color: var(--vw-text, #1a1625);
+	font-size: 14px;
+	line-height: 1.6;
+}
+.vw-modal-features {
+	margin: 16px 0;
+	padding: 16px;
+	background: var(--vw-bg-subtle, #f8f7fb);
+	border-radius: 10px;
+}
+.vw-modal-features ul {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+}
+.vw-modal-features li {
+	padding: 6px 0;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 13px;
+}
+.vw-modal-features li::before {
+	content: "✓";
+	color: #10b981;
+	font-weight: bold;
+	font-size: 16px;
+}
+.vw-modal-price {
+	font-size: 24px;
+	font-weight: 700;
+	color: var(--vw-accent, #7c3aed);
+	margin: 8px 0;
+}
+.vw-modal-footer {
+	padding: 0 24px 24px;
+	display: flex;
+	gap: 12px;
+	justify-content: flex-end;
+}
+.vw-modal-btn {
+	padding: 10px 20px;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.15s;
+	border: none;
+}
+.vw-modal-btn--primary {
+	background: var(--vw-accent, #7c3aed);
+	color: white;
+}
+.vw-modal-btn--primary:hover {
+	background: var(--vw-accent-strong, #6d28d9);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+.vw-modal-btn--secondary {
+	background: var(--vw-bg-muted, #f0eef5);
+	color: var(--vw-text, #1a1625);
+	border: 1px solid var(--vw-border, #e4e1ec);
+}
+.vw-modal-btn--secondary:hover {
+	background: var(--vw-bg-hover, #ece9f4);
+	border-color: var(--vw-border-strong, #d0cbe0);
+}
+/* Тёмная тема для окон, висящих на <body>: JS проставляет оверлею уже
+   разрешённую тему (auto → dark/light по системе), переменные .vibewp-wrap
+   сюда не доходят. */
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-modal {
+	background: #1a1830;
+	color: #e6e3f2;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-modal-title,
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-modal-body {
+	color: #e6e3f2;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-modal-btn--secondary {
+	background: #221f3a;
+	color: #e6e3f2;
+	border-color: #3a3660;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-modal-close:hover {
+	color: #ffffff;
+}
+
+/* ========== МОДАЛКА ТАРИФОВ ========== */
+.vw-pricing-modal {
+	max-width: 1100px;
+	width: 95%;
+	max-height: 90vh;
+	overflow-y: auto;
+	background: var(--vw-bg-panel, #ffffff);
+	color: var(--vw-text, #1a1625);
+}
+.vw-pricing-header {
+	display: flex;
+	align-items: flex-start;
+	gap: 16px;
+	padding: 32px 32px 0;
+}
+.vw-pricing-header-icon {
+	width: 56px;
+	height: 56px;
+	border-radius: 14px;
+	background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 100%);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+.vw-pricing-header-icon svg {
+	width: 28px;
+	height: 28px;
+	color: white;
+}
+.vw-pricing-header-content {
+	flex: 1;
+}
+.vw-pricing-header-content h2 {
+	margin: 0 0 8px;
+	font-size: 24px;
+	font-weight: 700;
+	color: var(--vw-text, #1a1625);
+}
+.vw-pricing-header-content p {
+	margin: 0;
+	color: var(--vw-text-muted, #6e6880);
+	font-size: 15px;
+	line-height: 1.5;
+}
+.vw-pricing-close {
+	background: none;
+	border: none;
+	cursor: pointer;
+	padding: 8px;
+	color: var(--vw-text-muted, #6e6880);
+	transition: color 0.15s;
+	flex-shrink: 0;
+}
+.vw-pricing-close:hover {
+	color: var(--vw-text, #1a1625);
+}
+.vw-pricing-body {
+	padding: 24px 32px;
+}
+/* minmax(...,1fr) обязателен: «repeat(4, 1fr)» — это minmax(auto, 1fr), а
+   auto-минимум равен min-content карточки. Когда четыре карточки не влезали,
+   сетка распирала модалку шире контейнера, и .vw-pricing-modal (overflow-y:
+   auto) давал горизонтальный скролл с обрезанными PRO/Enterprise. auto-fit
+   сам перестраивает число колонок по доступной ширине, а min(210px, 100%)
+   не даёт узкой колонке выйти за пределы самой модалки. */
+.vw-pricing-cards {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+	gap: 16px;
+}
+.vw-pricing-card {
+	background: var(--vw-bg-card, #ffffff);
+	border: 2px solid var(--vw-border, #e4e1ec);
+	border-radius: 12px;
+	padding: 20px;
+	display: flex;
+	flex-direction: column;
+	position: relative;
+	/* Без этого grid-элемент не сжимается ниже min-content своего содержимого. */
+	min-width: 0;
+	transition: all 0.2s;
+}
+.vw-pricing-card:hover {
+	border-color: var(--vw-border-strong, #d0cbe0);
+	transform: translateY(-2px);
+	box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+.vw-pricing-card--popular {
+	border-color: var(--vw-accent, #7c3aed);
+	box-shadow: 0 0 0 1px var(--vw-accent, #7c3aed);
+}
+.vw-pricing-card--popular:hover {
+	box-shadow: 0 8px 24px rgba(124, 58, 237, 0.15);
+}
+.vw-pricing-popular-badge {
+	position: absolute;
+	top: -14px;
+	right: 16px;
+	background: var(--vw-accent, #7c3aed);
+	color: white;
+	font-size: 11px;
+	font-weight: 600;
+	padding: 4px 10px;
+	border-radius: 12px;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	z-index: 2;
+	box-shadow: 0 2px 8px rgba(124, 58, 237, 0.3);
+}
+.vw-pricing-popular-badge svg {
+	width: 12px;
+	height: 12px;
+}
+.vw-pricing-plan-name {
+	font-size: 13px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.5px;
+	color: var(--vw-text-muted, #6e6880);
+	margin-bottom: 8px;
+}
+.vw-pricing-card--free .vw-pricing-plan-name { color: var(--vw-text-muted, #6e6880); }
+.vw-pricing-card--standard .vw-pricing-plan-name { color: #3b82f6; }
+.vw-pricing-card--business .vw-pricing-plan-name { color: var(--vw-accent, #7c3aed); }
+.vw-pricing-card--enterprise .vw-pricing-plan-name { color: #f59e0b; }
+
+.vw-pricing-value-badge {
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 700;
+	padding: 3px 10px;
+	border-radius: 12px;
+	background: linear-gradient(135deg, #7c3aed 0%, #a78bfa 100%);
+	color: #fff;
+	margin-bottom: 8px;
+	letter-spacing: 0.02em;
+}
+.vw-pricing-value-badge--gold {
+	background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+	color: #1a1a2e;
+}
+
+.vw-pricing-price {
+	margin-bottom: 8px;
+}
+.vw-pricing-price-amount {
+	font-size: 32px;
+	font-weight: 700;
+	color: var(--vw-text, #1a1625);
+}
+.vw-pricing-price-period {
+	font-size: 14px;
+	color: var(--vw-text-muted, #6e6880);
+	font-weight: 400;
+}
+/* Плашка выгоды годовой оплаты под ценой тарифа. */
+.vw-pricing-yearly-note {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin: -2px 0 12px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var(--vw-accent-light, #ede9fe);
+	border: 1px solid rgba(124, 58, 237, 0.18);
+	color: var(--vw-accent-strong, #6d28d9);
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.35;
+}
+.vw-pricing-yearly-note svg {
+	width: 14px;
+	height: 14px;
+	flex: 0 0 auto;
+}
+.vw-pricing-desc {
+	font-size: 13px;
+	color: var(--vw-text-muted, #6e6880);
+	line-height: 1.4;
+	margin-bottom: 16px;
+	/* Растягиваем блок описания на свободное место: в Free нет плашки про
+	   годовую скидку, поэтому высота шапки карточек разная. Описание добирает
+	   разницу, и кнопка + таблица возможностей начинаются на одном уровне
+	   (карточки равны по высоте за счёт stretch в grid-контейнере). */
+	flex: 1 1 auto;
+}
+.vw-pricing-cta {
+	box-sizing: border-box;
+	width: 100%;
+	padding: 10px 16px;
+	border-radius: 8px;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: all 0.15s;
+	border: none;
+	margin-bottom: 16px;
+	/* Одинаковая высота CTA-блоков: div (Free note) и button должны совпадать. */
+	min-height: 42px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	text-align: center;
+}
+.vw-pricing-cta--current {
+	background: var(--vw-bg-muted, #f0eef5);
+	color: var(--vw-text-muted, #6e6880);
+	cursor: default;
+}
+.vw-pricing-cta--primary {
+	background: var(--vw-accent, #7c3aed);
+	color: white;
+}
+.vw-pricing-cta--primary:hover {
+	background: var(--vw-accent-strong, #6d28d9);
+	transform: translateY(-1px);
+	box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+}
+.vw-pricing-cta--outline {
+	background: transparent;
+	color: var(--vw-text, #1a1625);
+	border: 1.5px solid var(--vw-border, #e4e1ec);
+}
+.vw-pricing-cta--outline:hover {
+	border-color: var(--vw-accent, #7c3aed);
+	color: var(--vw-accent, #7c3aed);
+	background: var(--vw-accent-light, #ede9fe);
+}
+.vw-pricing-features {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+}
+.vw-pricing-feature {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 13px;
+	color: var(--vw-text, #1a1625);
+	/* Значения вроде «Fast / Auto / Deep» и «User / Pro / Dev» в узкой колонке
+	   должны переноситься, а не расширять карточку. */
+	gap: 8px;
+}
+.vw-pricing-feature-label {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex: 1;
+	min-width: 0;
+}
+/* Скрываем старые иконки в label */
+.vw-pricing-feature-label .vw-pricing-feature-icon {
+	display: none;
+}
+.vw-pricing-feature-icon {
+	width: 18px;
+	height: 18px;
+	border-radius: 50%;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+.vw-pricing-feature-icon svg {
+	width: 12px;
+	height: 12px;
+}
+.vw-pricing-feature-icon--yes {
+	background: rgba(16, 185, 129, 0.15);
+	color: #10b981;
+}
+.vw-pricing-feature-icon--no {
+	background: rgba(239, 68, 68, 0.15);
+	color: #ef4444;
+}
+.vw-pricing-feature-value {
+	color: var(--vw-text-muted, #6e6880);
+	font-weight: 500;
+	text-align: right;
+	margin-left: 8px;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	min-width: 0;
+	gap: 6px;
+}
+/* Тот же класс: 4 плашки футера при repeat(4, 1fr) не влезали и уезжали за
+   правый край модалки вместе с карточками тарифов. */
+.vw-pricing-footer {
+	padding: 0 32px 32px;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+	gap: 16px;
+}
+.vw-pricing-footer-item {
+	display: flex;
+	align-items: flex-start;
+	gap: 12px;
+	padding: 16px;
+	background: var(--vw-bg-subtle, #f8f7fb);
+	border-radius: 10px;
+}
+.vw-pricing-footer-icon {
+	width: 36px;
+	height: 36px;
+	border-radius: 8px;
+	background: var(--vw-accent-light, #ede9fe);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+.vw-pricing-footer-icon svg {
+	width: 18px;
+	height: 18px;
+	color: var(--vw-accent, #7c3aed);
+}
+.vw-pricing-footer-content h4 {
+	margin: 0 0 4px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--vw-text, #1a1625);
+}
+.vw-pricing-footer-content p {
+	margin: 0;
+	font-size: 12px;
+	color: var(--vw-text-muted, #6e6880);
+	line-height: 1.4;
+}
+
+/* Тёмная тема для модалки тарифов */
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-modal,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-modal {
+	background: #1a1830;
+	color: #e8e4f0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-header-content h2,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-header-content h2 {
+	color: #e8e4f0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-header-content p,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-header-content p,
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-close,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-close {
+	color: #9892b0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-close:hover,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-close:hover {
+	color: #e8e4f0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-card,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-card {
+	background: #221f3a;
+	border-color: #2e2a4a;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-card:hover,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-card:hover {
+	border-color: #3d3860;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-card--popular,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-card--popular {
+	border-color: #a78bfa;
+	box-shadow: 0 0 0 1px #a78bfa;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-plan-name,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-plan-name {
+	color: #9892b0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-card--free .vw-pricing-plan-name,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-card--free .vw-pricing-plan-name {
+	color: #9892b0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-card--business .vw-pricing-plan-name,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-card--business .vw-pricing-plan-name {
+	color: #a78bfa;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-price-amount,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-price-amount {
+	color: #e8e4f0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-price-period,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-price-period,
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-desc,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-desc {
+	color: #9892b0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-yearly-note,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-yearly-note {
+	background: #2e2755;
+	border-color: rgba(167, 139, 250, 0.35);
+	color: #a78bfa;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-cta--current,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-cta--current {
+	background: #2a2745;
+	color: #9892b0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-cta--primary,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-cta--primary {
+	background: #a78bfa;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-cta--primary:hover,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-cta--primary:hover {
+	background: #c4b5fd;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-cta--outline,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-cta--outline {
+	color: #e8e4f0;
+	border-color: #2e2a4a;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-cta--outline:hover,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-cta--outline:hover {
+	border-color: #a78bfa;
+	color: #a78bfa;
+	background: #2e2755;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-feature,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-feature {
+	color: #e8e4f0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-feature-value,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-feature-value {
+	color: #9892b0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-footer-item,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-footer-item {
+	background: #16142a;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-footer-icon,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-footer-icon {
+	background: #2e2755;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-footer-icon svg,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-footer-icon svg {
+	color: #a78bfa;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-footer-content h4,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-footer-content h4 {
+	color: #e8e4f0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-pricing-footer-content p,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-pricing-footer-content p {
+	color: #9892b0;
+}
+
+/* Светлая тема: явный фон модалки тарифов (оверлей вне .vibewp-wrap,
+   CSS-переменные там не reach — фиксируем литералом). */
+.vw-modal-overlay[data-vibewp-theme="light"] .vw-pricing-modal {
+	background: #ffffff;
+	color: #1a1625;
+}
+.vw-modal-overlay[data-vibewp-theme="light"] .vw-pricing-card {
+	background: #ffffff;
+}
+.vw-modal-overlay[data-vibewp-theme="light"] .vw-pricing-footer-item {
+	background: #f8f7fb;
+}
+/* Светлая тема для модалки песочницы */
+.vw-modal-overlay[data-vibewp-theme="light"] .vw-sandbox-modal {
+	background: #ffffff;
+	color: #1a1625;
+}
+.vw-modal-overlay[data-vibewp-theme="light"] .vw-sandbox-frame-wrap {
+	background: #ffffff;
+}
+
+/* WP-нотисы скрыты при открытой модалке файлов (оверлей полупрозрачный,
+   notice-warning просвечивает и мешает). */
+body:has(#vibewp-files-modal[style*="display: flex"]) .notice,
+body:has(#vibewp-files-modal[style*="display:flex"]) .notice {
+	display: none !important;
+}
+
+/* ========== МОДАЛКА СПОСОБА ОПЛАТЫ ========== */
+/* Узкое окно: выбор платёжного сервиса — шаг, а не обзор, поэтому модалка
+   тарифов остаётся за ней, а не рядом с ней. */
+.vw-checkout-modal {
+	max-width: 460px;
+	width: 92%;
+}
+.vw-checkout-methods {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+	margin: 16px 0 4px;
+}
+.vw-checkout-method {
+	position: relative;
+	display: block;
+	text-align: start;
+	padding: 14px 16px;
+	border-radius: 10px;
+	border: 1.5px solid var(--vw-border, #e4e1ec);
+	background: var(--vw-bg-subtle, #f8f7fb);
+	cursor: pointer;
+	transition: all 0.15s;
+}
+.vw-checkout-method:hover {
+	border-color: var(--vw-accent, #7c3aed);
+	background: var(--vw-accent-light, #ede9fe);
+}
+.vw-checkout-method--off,
+.vw-checkout-method--off:hover {
+	opacity: 0.55;
+	cursor: not-allowed;
+	border-color: var(--vw-border, #e4e1ec);
+	background: var(--vw-bg-subtle, #f8f7fb);
+}
+.vw-checkout-method-name {
+	display: block;
+	font-size: 15px;
+	font-weight: 700;
+	color: var(--vw-text, #1a1625);
+}
+.vw-checkout-method-desc {
+	display: block;
+	margin-top: 2px;
+	font-size: 12.5px;
+	color: var(--vw-text-muted, #6e6880);
+}
+.vw-checkout-method-badge {
+	position: absolute;
+	top: 12px;
+	inset-inline-end: 12px;
+	padding: 2px 8px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 600;
+	background: var(--vw-bg-muted, #f0eef5);
+	color: var(--vw-text-muted, #6e6880);
+}
+.vw-checkout-error {
+	margin-top: 12px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	font-size: 13px;
+	background: rgba(220, 38, 38, 0.08);
+	border: 1px solid rgba(220, 38, 38, 0.35);
+	color: #b91c1c;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-checkout-error {
+	background: rgba(248, 113, 113, 0.12);
+	border-color: rgba(248, 113, 113, 0.45);
+	color: #fca5a5;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-checkout-method {
+	background: #221f3a;
+	border-color: #3a3660;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-checkout-method:hover {
+	border-color: #a78bfa;
+	background: #2a2745;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-checkout-method-name {
+	color: #e6e3f2;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-checkout-method-desc,
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-checkout-method-badge {
+	color: #9892b0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-checkout-method-badge {
+	background: #2a2745;
+}
+/* Переключатель контекста */
+.vw-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	cursor: pointer;
+	user-select: none;
+}
+.vw-toggle input {
+	display: none;
+}
+.vw-toggle-slider {
+	width: 32px;
+	height: 18px;
+	background: var(--vw-bg-muted);
+	border-radius: 9px;
+	position: relative;
+	transition: background 0.2s;
+}
+.vw-toggle-slider::after {
+	content: '';
+	position: absolute;
+	width: 14px;
+	height: 14px;
+	background: var(--vw-text-muted);
+	border-radius: 50%;
+	top: 2px;
+	left: 2px;
+	transition: transform 0.2s, background 0.2s;
+}
+.vw-toggle input:checked + .vw-toggle-slider {
+	background: var(--vw-accent);
+}
+.vw-toggle input:checked + .vw-toggle-slider::after {
+	transform: translateX(14px);
+	background: #fff;
+}
+.vw-toggle-label {
+	font-size: 12px;
+	color: var(--vw-text-muted);
+}
+/* П.7: тогглы композера (Контекст/Песочница/План) — отдельные «чипы» с обводкой
+   и иконкой, чтобы не сливались в одну строку; включённый подсвечен акцентом. */
+.vw-composer-lockable {
+	display: inline-flex;
+	align-items: center;
+	padding: 6px 10px;
+	background: var(--vw-bg-subtle);
+	border: 1px solid var(--vw-border);
+	border-radius: 999px;
+	transition: border-color .15s, background .15s;
+}
+.vw-composer-lockable:hover { border-color: var(--vw-border-strong); }
+.vw-composer-lockable .vw-toggle { gap: 6px; }
+.vw-composer-lockable .vw-toggle-label { display: inline-flex; align-items: center; gap: 5px; }
+.vw-composer-lockable .vw-toggle-label svg { color: var(--vw-text-faint); flex-shrink: 0; }
+.vw-composer-lockable:has(input:checked) { border-color: var(--vw-accent); background: var(--vw-accent-light); }
+.vw-composer-lockable:has(input:checked) .vw-toggle-label { color: var(--vw-accent); }
+.vw-composer-lockable:has(input:checked) .vw-toggle-label svg { color: var(--vw-accent); }
+
+/*
+ * Гейт тарифа: контрол выглядит недоступным, но клик по нему не гаснет,
+ * а открывает модалку тарифов (pointer-events:none это ломало).
+ */
+.vw-composer-lockable--locked,
+.vw-ctrl--locked {
+	opacity: .45;
+	cursor: pointer;
+}
+.vw-composer-lockable--locked .vw-toggle,
+.vw-ctrl--locked {
+	cursor: pointer;
+}
+.vw-composer-lockable--locked:hover,
+.vw-ctrl--locked:hover {
+	opacity: .7;
+}
+
+/* Список моделей в чате (правая панель) */
+.vw-context-models {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+.vw-context-model-item {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px;
+	background: var(--vw-bg-subtle);
+	border-radius: 6px;
+	font-size: 12px;
+}
+.vw-context-model-name {
+	font-family: 'SF Mono', Menlo, Consolas, monospace;
+	color: var(--vw-text);
+	flex: 1;
+}
+.vw-context-model-count {
+	color: var(--vw-text-muted);
+	font-size: 11px;
+}
+.vw-context-models-empty {
+	color: var(--vw-text-faint);
+	font-size: 12px;
+	font-style: italic;
+}
+
+/* п.72: правая панель — итог кредитов по всему чату */
+.vw-context-credits {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+}
+.vw-context-credits-num {
+	font-family: 'SF Mono', Menlo, Consolas, monospace;
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--vw-accent);
+	line-height: 1.1;
+}
+.vw-context-credits-est {
+	font-size: 12px;
+	color: var(--vw-text-faint);
+}
+.vw-context-credits-empty {
+	color: var(--vw-text-faint);
+	font-size: 12px;
+	font-style: italic;
+}
+
+.vw-composer-buttons { display: inline-flex; align-items: center; gap: 8px; }
+
+/* Кнопки */
+.vw-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	padding: 8px 16px;
+	background: var(--vw-btn-bg);
+	border: 1px solid var(--vw-btn-border);
+	border-radius: 8px;
+	color: var(--vw-btn-text);
+	font-size: 13px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all .12s;
+	white-space: nowrap;
+}
+.vw-btn:hover { background: var(--vw-btn-hover-bg); border-color: var(--vw-btn-hover-border); color: var(--vw-btn-hover-text); }
+.vw-btn:disabled { opacity: .4; cursor: default; }
+.vw-btn:disabled:hover { background: var(--vw-btn-bg); color: var(--vw-btn-text); }
+.vw-btn--primary {
+	background: var(--vw-btn-primary-bg);
+	border-color: var(--vw-btn-primary-border);
+	color: var(--vw-btn-primary-text);
+}
+.vw-btn--primary:hover { background: var(--vw-btn-primary-hover-bg); border-color: var(--vw-btn-primary-hover-bg); color: var(--vw-btn-primary-text); }
+.vw-btn--send {
+	background: var(--vw-brand-gradient);
+	border-color: transparent;
+	color: #fff;
+	font-weight: 600;
+	padding: 8px 24px 10px 24px;
+	border-radius: var(--vw-radius-md);
+	box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25), 0 1px 3px rgba(124, 58, 237, 0.15);
+	transition: transform var(--vw-duration-fast) var(--vw-ease-out),
+			box-shadow var(--vw-duration-normal) var(--vw-ease-out),
+			opacity var(--vw-duration-fast) ease;
+}
+.vw-btn--send:hover { opacity: .92; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.35), 0 2px 4px rgba(124, 58, 237, 0.2); }
+.vw-btn--send:active:not(:disabled) { transform: scale(0.96); box-shadow: 0 1px 4px rgba(124, 58, 237, 0.2); }
+.vw-btn--send:disabled { opacity: .4; box-shadow: none; }
+.vw-btn--stop {
+	background: var(--vw-danger);
+	border-color: var(--vw-danger);
+	color: #fff;
+}
+.vw-btn--stop:hover { background: var(--vw-danger-hover); border-color: var(--vw-danger-hover); }
+.vw-btn--ghost {
+	background: none;
+	border-color: transparent;
+	color: var(--vw-accent);
+	padding: 6px 12px;
+}
+.vw-btn--ghost:hover { background: var(--vw-accent-light); }
+.vw-btn--sm { padding: 5px 10px; font-size: 12px; }
+.vw-btn--add-files { width: 100%; margin-top: 8px; justify-content: center; }
+
+/* ========== БАННЕР СТОП / ОЧЕРЕДЬ ========== */
+.vw-stop-banner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 12px 20px;
+	background: var(--vw-warn-bg);
+	border-top: 1px solid var(--vw-warn-border);
+	border-bottom: 1px solid var(--vw-warn-border);
+}
+.vw-stop-banner-text { display: flex; flex-direction: column; gap: 2px; }
+.vw-stop-banner-text strong { color: var(--vw-warn-heading); font-size: 13px; }
+.vw-stop-banner-text span { color: var(--vw-warn-deep); font-size: 12px; }
+.vw-stop-banner-actions { display: flex; gap: 8px; }
+
+/* ========== ОЧЕРЕДЬ ========== */
+.vibewp-queue {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	padding: 8px 20px;
+	border-top: 1px solid var(--vw-border);
+	background: var(--vw-bg-muted);
+}
+.vibewp-queue-label { font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: var(--vw-text-faint); margin-inline-end: 4px; }
+.vibewp-queue-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	max-width: 260px;
+	padding: 4px 10px;
+	background: var(--vw-info-bg);
+	border: 1px solid var(--vw-info-border);
+	border-radius: 999px;
+	font-size: 12px;
+	color: var(--vw-accent);
+}
+.vibewp-queue-chip-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vibewp-queue-chip-x {
+	background: none; border: 0; cursor: pointer;
+	color: var(--vw-text-faint); font-size: 14px; line-height: 1;
+	padding: 0 2px; flex-shrink: 0;
+}
+.vibewp-queue-chip-x:hover { color: var(--vw-danger); }
+
+/* ========== ПРАВАЯ ПАНЕЛЬ КОНТЕКСТА ========== */
+.vw-context-panel {
+	width: 280px;
+	min-width: 280px;
+	background: var(--vw-bg-panel);
+	border-left: 1px solid var(--vw-border);
+	padding: 20px 16px;
+	overflow-y: auto;
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+.vw-context-section { margin-bottom: 16px; position: relative; }
+.vw-context-label {
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--vw-text-faint);
+	text-transform: uppercase;
+	letter-spacing: .5px;
+	margin-bottom: 10px;
+}
+/* П.4/П.5 (раунд 3): пара карточек «Sandbox» + «Откат действий» в один ряд
+   в правой панели (самый верх, над «Активным агентом»). */
+.vw-panel-cards {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: 8px;
+}
+/* П.5 (раунд 3): Sandbox — компактная вертикальная карточка в паре с откатом. */
+.vw-sandbox-card {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	padding: 10px 8px;
+	background: var(--vw-bg-subtle);
+	border: 1px solid var(--vw-border);
+	border-radius: 10px;
+	color: inherit;
+	font: inherit;
+	text-align: center;
+	cursor: pointer;
+	transition: border-color .12s, background .12s;
+}
+.vw-sandbox-card:hover { border-color: var(--vw-accent); background: var(--vw-bg-hover); }
+.vw-sandbox-card:focus-visible { outline: 2px solid var(--vw-accent); outline-offset: 2px; }
+.vw-sandbox-icon {
+	width: 32px;
+	height: 32px;
+	border-radius: 8px;
+	background: var(--vw-brand-gradient);
+	color: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	flex-shrink: 0;
+}
+.vw-sandbox-info { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.vw-sandbox-name { font-size: 12px; font-weight: 600; color: var(--vw-text-body); line-height: 1.3; }
+.vw-sandbox-sub { font-size: 11px; color: var(--vw-text-muted); line-height: 1.3; }
+/* Lite-косметика: карточки «Предпросмотр» и «Откат действий» выглядят серыми
+   (иконка + подпись), пока нечего показать — нет preview-страницы или 0 изменений.
+   Они остаются кликабельными: модалка объяснит состояние. Цветной вид возвращается
+   вместе с --active. Скоуп строго на Lite — Pro сохраняет прежний вид без изменений. */
+.vibewp-edition-lite .vw-btn-files:not(.vw-btn-files--active) .vw-btn-files-icon,
+.vibewp-edition-lite .vw-sandbox-card:not(.vw-sandbox-card--active) .vw-sandbox-icon {
+	background: var(--vw-bg-hover);
+	color: var(--vw-text-muted);
+	box-shadow: none;
+}
+.vibewp-edition-lite .vw-btn-files:not(.vw-btn-files--active) .vw-btn-files-label,
+.vibewp-edition-lite .vw-sandbox-card:not(.vw-sandbox-card--active) .vw-sandbox-name {
+	color: var(--vw-text-muted);
+}
+.vibewp-edition-lite .vw-sandbox-card--active {
+	border-color: var(--vw-accent);
+	background: var(--vw-accent-light);
+}
+.vibewp-edition-lite .vw-sandbox-card--active .vw-sandbox-name { color: var(--vw-accent); }
+.vw-context-agent-card {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 10px 12px;
+	background: var(--vw-bg-subtle);
+	border: 1px solid var(--vw-border);
+	border-radius: 10px;
+	margin-bottom: 10px;
+}
+/* Кликабельная карточка агента в правой панели. */
+.vw-agent-card-clickable {
+	cursor: pointer;
+	transition: border-color .15s, background .15s;
+}
+.vw-agent-card-clickable:hover {
+	border-color: var(--vw-accent);
+	background: var(--vw-bg-hover);
+}
+.vw-agent-card-chevron {
+	flex-shrink: 0;
+	color: var(--vw-text-faint);
+	transition: transform .2s;
+}
+.vw-agent-card-clickable.open .vw-agent-card-chevron {
+	transform: rotate(180deg);
+}
+.vw-context-agent-img {
+	border-radius: 8px;
+	flex-shrink: 0;
+}
+.vw-context-agent-info { flex: 1; min-width: 0; }
+.vw-context-agent-name { font-size: 13px; font-weight: 600; color: var(--vw-text); }
+.vw-context-agent-desc { font-size: 11px; color: var(--vw-text-muted); margin-top: 1px; }
+.vw-context-project {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--vw-text);
+}
+.vw-context-path {
+	font-family: 'SF Mono', Menlo, Consolas, monospace;
+	font-size: 11px;
+	color: var(--vw-text-faint);
+	margin-top: 4px;
+	padding-left: 20px;
+}
+.vw-context-files {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.vw-context-empty {
+	font-size: 12px;
+	color: var(--vw-text-faint);
+	padding: 8px 0;
+	font-style: italic;
+}
+.vw-context-file {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	border-radius: 6px;
+	font-size: 12px;
+	color: var(--vw-text-body);
+	cursor: pointer;
+	transition: background .12s;
+}
+.vw-context-file:hover { background: var(--vw-bg-hover); }
+.vw-context-file svg { color: var(--vw-text-faint); flex-shrink: 0; }
+.vw-context-file span.vw-context-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Аккордеон связанных файлов: скрытые за пределами 3 */
+.vw-context-file.vw-file-extra { display: none; }
+.vw-context-panel.vw-files-expanded .vw-context-file.vw-file-extra { display: flex; }
+.vw-files-toggle {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	padding: 4px 8px;
+	margin-top: 2px;
+	background: none;
+	border: none;
+	border-radius: 6px;
+	font-size: 11px;
+	color: var(--vw-text-muted);
+	cursor: pointer;
+	transition: background .12s;
+	width: 100%;
+}
+.vw-files-toggle:hover { background: var(--vw-bg-hover); color: var(--vw-text); }
+.vw-files-toggle svg { flex-shrink: 0; transition: transform .2s; }
+.vw-files-toggle.open svg { transform: rotate(180deg); }
+.vw-file-tag {
+	font-size: 10px;
+	font-weight: 600;
+	padding: 1px 6px;
+	border-radius: 4px;
+	text-transform: uppercase;
+}
+.vw-file-tag--php { background: #ede9fe; color: #7c3aed; }
+.vw-file-tag--css { background: #dbeafe; color: #2563eb; }
+.vw-file-tag--js { background: #fef9c3; color: #a16207; }
+.vw-file-tag--html { background: #ffedd5; color: #c2410c; }
+.vw-file-tag--other { background: var(--vw-bg-hover); color: var(--vw-text-muted); }
+/* Точка статуса: применено / откачено. */
+.vw-context-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+.vw-context-dot.on { background: #22c55e; }
+.vw-context-dot.off { background: var(--vw-text-faint); }
+.vw-context-divider {
+	height: 1px;
+	background: var(--vw-border);
+	margin: 4px 0 16px;
+}
+.vw-quick-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+}
+.vw-quick-action {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 8px;
+	background: none;
+	border: none;
+	border-radius: 8px;
+	font-size: 12px;
+	color: var(--vw-text-body);
+	cursor: pointer;
+	transition: background .12s;
+	text-align: left;
+}
+.vw-quick-action:hover { background: var(--vw-bg-hover); }
+.vw-quick-action svg { color: var(--vw-text-faint); flex-shrink: 0; }
+.vw-quick-action:hover svg { color: var(--vw-text-body); }
+
+/* П.6: инлайн-модалки экрана чата (файлы, серая зона). JS монтирует
+   .vw-modal-overlay соседним элементом ПЕРЕД окном; у оверлея z-index 100000,
+   у базового .vw-modal — 10001, поэтому затемнение ложилось ПОВЕРХ окна:
+   модалка темнела и первый же клик (перехваченный оверлеем) закрывал её.
+   ID-селекторы — сознательно не повторяем базовый класс (правило порядка). */
+#vibewp-files-modal,
+#vibewp-gray-modal {
+	z-index: 100001;
+}
+
+/* ========== МОДАЛКИ (дополнительные стили для карточек) ========== */
+.vw-modal-card {
+	background: var(--vw-bg-card);
+	color: var(--vw-text-body, #2d2840);
+	border-radius: 12px;
+	max-width: 800px;
+	width: 100%;
+	max-height: 80vh;
+	overflow: hidden;
+	display: flex;
+	flex-direction: column;
+	box-shadow: 0 20px 60px rgba(0,0,0,.15);
+}
+.vw-modal-card h2 {
+	color: var(--vw-text, #1a1625);
+}
+.vw-modal-toolbar {
+	padding: 10px 20px;
+	border-bottom: 1px solid var(--vw-border);
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	background: var(--vw-bg-subtle);
+}
+.vw-toolbar-hint { font-size: 12px; color: var(--vw-text-faint); }
+.vw-modal-gray { max-width: 520px; }
+.vw-gray-lead { margin: 0 0 10px; color: var(--vw-text-muted); font-size: 14px; }
+.vw-gray-risk {
+	background: var(--vw-warn-bg);
+	border-left: 4px solid var(--vw-warn-border);
+	padding: 12px 14px;
+	border-radius: 6px;
+	color: var(--vw-warn-deep);
+	line-height: 1.5;
+	margin-bottom: 12px;
+	font-size: 13px;
+}
+.vw-gray-question { margin: 0; font-weight: 600; color: var(--vw-text); font-size: 14px; }
+
+/* Таблица файлов */
+.vw-table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 13px;
+}
+.vw-table th, .vw-table td {
+	padding: 10px 12px;
+	text-align: left;
+	border-bottom: 1px solid var(--vw-border);
+}
+.vw-table th {
+	font-weight: 600;
+	color: var(--vw-text-heading);
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: .5px;
+}
+.vw-table td { color: var(--vw-text-body); }
+.vw-table tbody tr:nth-child(even) { background: var(--vw-table-alt-bg); }
+/* Таблица файлов */
+.vibewp-file-path { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; }
+.vibewp-action-create { color: var(--vw-ok); font-weight: 600; }
+.vibewp-action-edit   { color: var(--vw-warn-strong); font-weight: 600; }
+.vibewp-action-delete { color: var(--vw-danger); font-weight: 600; }
+/* 10i: правка контента записи через wp_exec (файла на ФС у неё нет). */
+.vibewp-action-post_edit { color: var(--vw-warn-strong); font-weight: 600; }
+.vibewp-file-actions { white-space: nowrap; }
+
+/* ========== GATE / ЗОНЫ / ВЕРИФИКАЦИЯ / DIFF ========== */
+.vibewp-msg-gate {
+	background: var(--vw-warn-bg);
+	color: var(--vw-warn-deep);
+	border: 1px dashed var(--vw-warn-strong);
+	border-left: 3px solid var(--vw-warn-strong);
+}
+.vibewp-msg-gate .vibewp-msg-role { color: var(--vw-warn-heading); }
+.vibewp-msg-black {
+	background: var(--vw-error-bg);
+	color: var(--vw-text-body);
+	border: 1px solid var(--vw-error-soft);
+	border-left: 3px solid var(--vw-error-border);
+}
+.vibewp-verify-chip {
+	margin-left: 6px;
+	padding: 1px 8px;
+	background: var(--vw-ok-bg);
+	border: 1px solid var(--vw-ok-border);
+	border-radius: 999px;
+	font-size: 11px;
+	color: var(--vw-ok-text);
+	white-space: nowrap;
+}
+.vibewp-verify-chip--warn {
+	background: var(--vw-warn-bg);
+	border-color: var(--vw-warn-border);
+	color: var(--vw-text-body);
+}
+.vibewp-gray-badge {
+	display: inline-block;
+	margin-bottom: 6px;
+	padding: 3px 10px;
+	background: var(--vw-warn-bg);
+	border: 1px solid var(--vw-warn-border);
+	border-radius: 6px;
+	font-size: 12px;
+	color: var(--vw-warn-text);
+	font-weight: 600;
+}
+.vibewp-gray-badge.confirmed { background: var(--vw-bg-hover); border-color: var(--vw-border-strong); color: var(--vw-text-muted); }
+.vibewp-gray-note { font-size: 12px; color: var(--vw-text-faint); margin-bottom: 6px; }
+
+/* Скрепка с полным именем прикреплённого файла в бабле пользователя. */
+.vibewp-msg-attachments {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 6px;
+}
+.vibewp-msg-attachment {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	max-width: 100%;
+	padding: 3px 9px;
+	background: var(--vw-bg-hover);
+	border: 1px solid var(--vw-border);
+	border-radius: 6px;
+	font-size: 12px;
+	color: var(--vw-text-muted);
+}
+.vibewp-msg-attachment-icon {
+	display: inline-flex;
+	color: var(--vw-text-faint);
+}
+.vibewp-msg-attachment-name {
+	/* Имя показывается полностью: длинное имя переносится, а не съедается троеточием. */
+	white-space: normal;
+	word-break: break-all;
+	line-height: 1.25;
+}
+
+/* Diff */
+.vibewp-diff-box { padding: 6px 0; }
+.vibewp-diff {
+	font-family: 'SF Mono', Menlo, Consolas, monospace;
+	font-size: 12px;
+	line-height: 1.45;
+	border: 1px solid var(--vw-border);
+	border-radius: 8px;
+	overflow: auto;
+	max-height: 420px;
+	background: var(--vw-bg-card);
+}
+.vibewp-diff > div { padding: 0 8px; white-space: pre-wrap; word-break: break-word; }
+.vibewp-diff-sign { display: inline-block; width: 14px; color: var(--vw-border-faint); user-select: none; }
+.vibewp-diff-ctx { color: var(--vw-text-muted); }
+.vibewp-diff-add { background: var(--vw-diff-add-bg); color: var(--vw-diff-add-text); }
+.vibewp-diff-add .vibewp-diff-sign { color: var(--vw-ok); }
+.vibewp-diff-del { background: var(--vw-diff-del-bg); color: var(--vw-diff-del-text); }
+.vibewp-diff-del .vibewp-diff-sign { color: var(--vw-danger); }
+.vibewp-diff-skip { background: var(--vw-bg-hover); color: var(--vw-border-faint); text-align: center; padding: 2px 8px; }
+.vibewp-diff-fallback { color: var(--vw-text-faint); font-size: 12px; }
+
+/* ========== НАСТРОЙКИ ========== */
+.vibewp-settings-page { background: var(--vw-bg-app); }
+.vw-settings { max-width: 760px; padding: 24px 20px 60px; }
+.vw-settings-head { margin-bottom: 8px; }
+.vw-settings-title { font-size: 22px; font-weight: 700; margin: 8px 0 4px; color: var(--vw-text); display: flex; align-items: center; gap: 12px; }
+.vw-settings-logo { border-radius: 8px; flex-shrink: 0; }
+.vw-settings-subtitle { font-size: 15px; font-weight: 500; color: var(--vw-text-muted); margin: 0 0 24px; }
+/* П.2: реальная версия сборки — тусклая строка внизу настроек. */
+.vw-settings-version {
+	margin: 32px 0 0;
+	font-size: 11px;
+	text-align: center;
+	color: var(--vw-text-faint);
+	opacity: .8;
+}
+
+/* Вкладки настроек */
+.vw-settings-tabs {
+	display: flex;
+	gap: 4px;
+	margin-bottom: 24px;
+	border-bottom: 1px solid var(--vw-border);
+	padding-bottom: 0;
+}
+.vw-tab-btn {
+	padding: 10px 16px;
+	background: transparent;
+	border: none;
+	border-bottom: 2px solid transparent;
+	color: var(--vw-text-muted);
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.15s;
+	margin-bottom: -1px;
+}
+.vw-tab-btn:hover {
+	color: var(--vw-text);
+	background: var(--vw-bg-hover);
+}
+.vw-tab-btn--active {
+	color: var(--vw-accent);
+	border-bottom-color: var(--vw-accent);
+}
+.vw-tab-content {
+	display: none;
+}
+.vw-tab-content--active {
+	display: flex;
+	flex-direction: column;
+	gap: 24px;
+}
+
+/* Snapshot info */
+.vw-snapshot-info {
+	background: var(--vw-bg-card);
+	border: 1px solid var(--vw-border);
+	border-radius: 12px;
+	padding: 20px;
+}
+.vw-snapshot-header {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	margin-bottom: 16px;
+	color: var(--vw-text);
+}
+.vw-snapshot-header h3 {
+	margin: 0;
+	font-size: 16px;
+	font-weight: 600;
+}
+.vw-snapshot-header svg {
+	color: var(--vw-accent);
+}
+.vw-snapshot-status {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 12px;
+}
+.vw-snapshot-badge {
+	padding: 4px 10px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 500;
+}
+.vw-snapshot-badge--ok {
+	background: rgba(34, 197, 94, 0.15);
+	color: #22c55e;
+}
+.vw-snapshot-badge--empty {
+	background: rgba(239, 68, 68, 0.15);
+	color: #ef4444;
+}
+.vw-snapshot-age {
+	color: var(--vw-text-muted);
+	font-size: 13px;
+}
+.vw-snapshot-date {
+	color: var(--vw-text-faint);
+	font-size: 12px;
+	font-family: 'SF Mono', Menlo, Consolas, monospace;
+}
+.vw-snapshot-meta {
+	margin-bottom: 16px;
+	color: var(--vw-text-muted);
+	font-size: 13px;
+}
+.vw-snapshot-meta code {
+	background: var(--vw-bg-subtle);
+	padding: 2px 6px;
+	border-radius: 4px;
+	font-size: 12px;
+}
+.vw-snapshot-actions {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+}
+.vw-snapshot-hint {
+	color: var(--vw-text-faint);
+	font-size: 12px;
+}
+
+/* Snapshot locked state (Free plan) */
+.vw-snapshot-locked {
+	background: var(--vw-bg-card);
+	border: 1px solid var(--vw-border);
+	border-radius: 12px;
+	padding: 48px 24px;
+	text-align: center;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+}
+.vw-snapshot-locked-icon {
+	color: var(--vw-text-faint);
+	margin-bottom: 8px;
+}
+.vw-snapshot-locked-icon svg {
+	width: 48px;
+	height: 48px;
+}
+.vw-snapshot-locked h3 {
+	margin: 0;
+	font-size: 18px;
+	font-weight: 600;
+	color: var(--vw-text);
+}
+.vw-snapshot-locked p {
+	margin: 0;
+	max-width: 400px;
+	color: var(--vw-text-muted);
+	font-size: 14px;
+	line-height: 1.5;
+}
+
+.vw-settings-form { display: flex; flex-direction: column; gap: 24px; }
+.vw-field { display: flex; flex-direction: column; }
+.vw-field-label { font-size: 13px; font-weight: 600; color: var(--vw-text); margin-bottom: 8px; }
+.vw-field-input { width: 100%; max-width: 340px; padding: 9px 12px; border: 1px solid var(--vw-input-border); border-radius: 8px; background: var(--vw-bg-input); color: var(--vw-input-text); font-size: 14px; }
+.vw-field-input:focus { outline: none; border-color: var(--vw-accent); box-shadow: 0 0 0 3px var(--vw-accent-light); }
+/* Перекрываем wp-admin/forms.css: у него `input[type="text"], …, select, textarea`
+   имеет специфичность (0,1,1) — больше, чем `.vw-field-input` (0,1,0), и потому фон
+   возвращался белым во всех тёмных темах («постоянно отваливается»). Поднимаем
+   специфичность элементом + класс + типом внутри `.vibewp-wrap`: этого хватает, чтобы
+   переменная дошла и до input[type=text|password|email|url|number], и до select/textarea
+   во вкладках «Общее»/«Модель», включая language/theme/BYOK поля. */
+.vibewp-wrap input.vw-field-input[type="text"],
+.vibewp-wrap input.vw-field-input[type="password"],
+.vibewp-wrap input.vw-field-input[type="email"],
+.vibewp-wrap input.vw-field-input[type="url"],
+.vibewp-wrap input.vw-field-input[type="number"],
+.vibewp-wrap input.vw-field-input[type="search"],
+.vibewp-wrap textarea.vw-field-input,
+.vibewp-wrap select.vw-field-input,
+.wp-core-ui .vibewp-wrap select.vw-field-input {
+	background-color: var(--vw-bg-input) !important;
+	color: var(--vw-input-text) !important;
+	border-color: var(--vw-input-border) !important;
+	box-shadow: none;
+}
+.vibewp-wrap input.vw-field-input:focus,
+.vibewp-wrap select.vw-field-input:focus,
+.vibewp-wrap textarea.vw-field-input:focus {
+	border-color: var(--vw-accent) !important;
+	box-shadow: 0 0 0 3px var(--vw-accent-light) !important;
+}
+/* Chrome autofill перекрывает background через inset-box-shadow и при
+   подстановке сохранённого логина/пароля делает поле снова белым в тёмной теме.
+   Обходим классическим transition-троем + красим text-fill в наш цвет. */
+.vibewp-wrap input.vw-field-input:-webkit-autofill,
+.vibewp-wrap input.vw-field-input:-webkit-autofill:hover,
+.vibewp-wrap input.vw-field-input:-webkit-autofill:focus,
+.vibewp-wrap input.vw-field-input:-webkit-autofill:active {
+	-webkit-text-fill-color: var(--vw-input-text) !important;
+	-webkit-box-shadow: 0 0 0 1000px var(--vw-bg-input) inset !important;
+	caret-color: var(--vw-input-text);
+	transition: background-color 9999s ease-in-out 0s;
+}
+/* Плейсхолдер во всех темах — приглушённый текст, а не чёрный на чёрном. */
+.vibewp-wrap input.vw-field-input::placeholder,
+.vibewp-wrap textarea.vw-field-input::placeholder {
+	color: var(--vw-text-faint) !important;
+	opacity: 1;
+}
+/* Select в тёмной теме — option должен быть тёмным */
+select.vw-field-input {
+	appearance: none;
+	-webkit-appearance: none;
+	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239ca3af' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+	background-repeat: no-repeat;
+	background-position: right 12px center;
+	padding-right: 36px;
+	cursor: pointer;
+}
+/* Усиленная специфичность для тёмной темы */
+[data-vibewp-theme="dark"] select.vw-field-input,
+[data-vibewp-theme="dark"] select.vw-field-input option,
+[data-vibewp-theme="dark"] .vw-mode-dropdown {
+	background: var(--vw-bg-panel);
+	color: var(--vw-text);
+	color-scheme: dark;
+}
+/* Список опций привязываем к переменным — работает и в auto-теме (тёмная ОС),
+   где селектор [data-vibewp-theme="dark"] не срабатывает и иначе всплывал белый фон. */
+select.vw-field-input option {
+	background: var(--vw-bg-input);
+	color: var(--vw-input-text);
+}
+/* Зелёный маркер «ключ сохранён» рядом с полем API-ключа. */
+.vw-byok-saved {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--vw-ok-text);
+	background: var(--vw-ok-bg);
+	border: 1px solid var(--vw-ok-border);
+}
+.vw-byok-saved-check { font-weight: 700; }
+.vw-byok-mask { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 11px; opacity: .85; }
+/* Строка статуса: зелёная плашка слева, «Удалить ключ» справа. */
+.vw-byok-status {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 10px 14px;
+	margin-bottom: 16px;
+	border-radius: 10px;
+	background: var(--vw-ok-bg);
+	border: 1px solid var(--vw-ok-border);
+}
+/* Заблокированный BYOK-блок: приглушённый вид + «не тыкаем» для input/select. */
+.vw-byok-fields--locked .vw-field-input[disabled] {
+	background-color: var(--vw-bg-subtle) !important;
+	color: var(--vw-text-muted) !important;
+	cursor: not-allowed;
+	opacity: 1;
+}
+.vw-byok-fields--locked .vw-field-label { color: var(--vw-text-muted); }
+/* Звёздочка обязательного поля (BYOK-инпуты, пока ключ не вбит). */
+.vw-field-required { color: var(--vw-danger); margin-left: 4px; font-weight: 700; }
+/* Бейдж «необязательно» рядом с label. */
+.vw-field-optional {
+	margin-left: 6px;
+	padding: 1px 6px;
+	border-radius: 999px;
+	background: var(--vw-bg-muted);
+	color: var(--vw-text-muted);
+	font-size: 10px;
+	font-weight: 600;
+	text-transform: lowercase;
+	letter-spacing: .02em;
+	vertical-align: 1px;
+}
+/* Ошибка валидации: поле + подсказка. */
+.vibewp-wrap input.vw-field-input.vw-field-input--error,
+.vibewp-wrap select.vw-field-input.vw-field-input--error,
+.vibewp-wrap textarea.vw-field-input.vw-field-input--error {
+	border-color: var(--vw-danger) !important;
+	box-shadow: 0 0 0 3px var(--vw-error-soft) !important;
+}
+.vw-field-hint--error { color: var(--vw-danger) !important; font-weight: 600; }
+/* Ghost-кнопка с красным акцентом — «Удалить ключ». */
+.vw-btn--danger-subtle {
+	background: transparent;
+	border: 1px solid var(--vw-error-border);
+	color: var(--vw-danger);
+}
+.vw-btn--danger-subtle:hover {
+	background: var(--vw-error-bg);
+	border-color: var(--vw-danger);
+	color: var(--vw-danger-hover);
+}
+.vw-field-hint { color: var(--vw-text-faint); font-size: 12px; margin: 6px 0 0; }
+.vw-settings-actions { border-top: 1px solid var(--vw-border); padding-top: 20px; margin: 0; }
+.vibewp-badge { background: var(--vw-accent); color: #fff; font-size: 11px; padding: 3px 8px; border-radius: 5px; font-weight: 500; margin-left: 8px; }
+.vw-levels { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; border: 0; }
+.vw-level {
+	display: block;
+	padding: 14px 16px;
+	border: 1px solid var(--vw-border);
+	border-radius: 10px;
+	background: var(--vw-bg-card);
+	cursor: pointer;
+	max-width: 640px;
+	transition: border-color .15s, background .15s;
+}
+.vw-level:hover { border-color: var(--vw-accent); background: var(--vw-bg-hover); }
+.vw-level input[type="radio"] { margin: 0 8px 0 0; accent-color: var(--vw-accent); }
+.vw-level strong { font-size: 14px; color: var(--vw-text); }
+.vw-level .description { display: block; margin: 4px 0 0 24px; color: var(--vw-text-muted); font-size: 12px; }
+
+/* Тариф Free: Dev-детализация залочена — тот же приглушённый вид, что у залоченного BYOK. */
+.vw-level--locked {
+	cursor: not-allowed;
+	opacity: .6;
+	background: var(--vw-bg-subtle);
+}
+.vw-level--locked:hover {
+	border-color: var(--vw-border);
+	background: var(--vw-bg-subtle);
+}
+.vw-level--locked input[type="radio"] { cursor: not-allowed; }
+.vw-level-lock { font-size: 14px; margin-left: 4px; }
+.vw-level-lock-hint {
+	display: block;
+	margin: 6px 0 0 24px;
+	color: var(--vw-warn-strong);
+	font-size: 12px;
+}
+.vw-level-upgrade-link { color: var(--vw-accent); text-decoration: underline; cursor: pointer; }
+.vw-level-upgrade-link:hover { text-decoration: none; }
+
+/* Транспорт и ключи (п.17): поля секретов, парные инпуты, результат проверки связи */
+.vw-settings-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.vw-field-row { flex-direction: row; gap: 20px; flex-wrap: wrap; }
+.vw-field-row > .vw-field { flex: 1 1 260px; }
+.vw-mono { font-family: 'SF Mono', Menlo, Consolas, monospace; letter-spacing: .2px; }
+/* Маскирование секретных полей: ключ показывается символами ••••, при фокусе — полностью.
+   v0.10.35: CSS-маска вместо type="password" (Chrome autofill ломает password-поля). */
+.vw-masked { -webkit-text-security: disc !important; text-security: disc !important; }
+.vw-check { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; color: var(--vw-text-muted); cursor: pointer; }
+.vw-check input { accent-color: var(--vw-accent); }
+.vw-test-meta { margin-left: 8px; color: var(--vw-text-faint); font-size: 12px; }
+
+/* ========== RTL ========== */
+.vibewp-rtl .vw-nav-item--active::before { left: auto; right: 0; border-radius: 3px 0 0 3px; }
+.vibewp-rtl .vibewp-msg-user { border-left: none; border-right: 3px solid var(--vw-user-border); margin-left: 0; margin-right: auto; }
+.vibewp-rtl .vibewp-msg-tool { border-left: none; border-right: 3px solid var(--vw-border-faint); }
+.vibewp-rtl .vibewp-msg-error { border-left: none; border-right: 3px solid var(--vw-error-border); }
+.vibewp-rtl .vibewp-msg-gate { border-left: none; border-right: 3px solid var(--vw-warn-strong); }
+.vibewp-rtl .vibewp-msg-black { border-left: none; border-right: 3px solid var(--vw-error-border); }
+.vibewp-rtl .vw-gray-risk { border-left: none; border-right: 4px solid var(--vw-warn-border); }
+.vibewp-rtl .vibewp-tool-caret { margin-left: 0; margin-right: auto; }
+.vibewp-rtl .vibewp-verify-chip { margin-left: 0; margin-right: 6px; }
+.vibewp-rtl .vw-level input[type="radio"] { margin: 0 0 0 8px; }
+.vibewp-rtl .vw-level .description { margin-left: 0; margin-right: 24px; }
+.vibewp-rtl .vw-level-lock-hint { margin-left: 0; margin-right: 24px; }
+.vibewp-rtl .vw-level-lock { margin-left: 0; margin-right: 4px; }
+.vibewp-rtl .vw-context-path { padding-left: 0; padding-right: 20px; }
+/* Код всегда LTR */
+.vibewp-rtl .vibewp-msg-body pre,
+.vibewp-rtl .vibewp-tool-body pre,
+.vibewp-rtl .vibewp-code pre,
+.vibewp-rtl .vibewp-diff,
+.vibewp-rtl .vibewp-file-path,
+.vibewp-rtl .vibewp-tool-name,
+.vibewp-rtl .vibewp-tool-path,
+.vibewp-rtl .vibewp-code-lang,
+.vibewp-rtl .vw-context-path { direction: ltr; text-align: left; }
+
+/* ========== ФОН АДМИНКИ WP ========== */
+html body.vibewp-theme-dark {
+	color-scheme: dark;
+	background-color: #0f0e17;
+}
+html body.vibewp-theme-dark #wpbody-content {
+	background-color: #0f0e17;
+}
+@media (prefers-color-scheme: dark) {
+	html body.vibewp-theme-auto {
+		color-scheme: dark;
+		background-color: #0f0e17;
+	}
+	html body.vibewp-theme-auto #wpbody-content {
+		background-color: #0f0e17;
+	}
+}
+
+/* ========== НАТИВНЫЕ КОНТРОЛЫ WP ========== */
+.vibewp-wrap select:hover,
+.vibewp-wrap select:focus {
+	background: var(--vw-bg-input);
+	border-color: var(--vw-accent);
+	color: var(--vw-input-text);
+}
+
+/* ========== АДАПТИВ ========== */
+@media (max-width: 1200px) {
+	.vw-context-panel { display: none; }
+}
+@media (max-width: 900px) {
+	.vw-chatlist-panel { width: 240px; min-width: 240px; }
+}
+@media (max-width: 700px) {
+	.vw-chatlist-panel { display: none; }
+	.vw-nav { width: 48px; min-width: 48px; }
+	.vw-nav-label { display: none; }
+}
+
+/* ========== PLAN / ACT ========== */
+.vibewp-plan-list {
+	margin: 8px 0 0;
+	padding: 0;
+	list-style: none;
+	counter-reset: vibewp-plan;
+}
+.vibewp-plan-task {
+	position: relative;
+	padding: 7px 0 7px 24px;
+	font-size: 12px;
+	line-height: 1.35;
+	color: var(--vw-text-muted);
+	counter-increment: vibewp-plan;
+}
+.vibewp-plan-task::before {
+	content: counter(vibewp-plan);
+	position: absolute;
+	left: 0;
+	top: 7px;
+	width: 16px;
+	height: 16px;
+	border-radius: 50%;
+	background: var(--vw-bg-input);
+	text-align: center;
+	font-size: 10px;
+	line-height: 16px;
+}
+.vibewp-plan-task--active { color: var(--vw-text); font-weight: 600; }
+.vibewp-plan-task--active::before { background: var(--vw-accent); color: #fff; }
+.vibewp-plan-task--done { opacity: .55; text-decoration: line-through; }
+.vibewp-plan-task--blocked { color: #d97706; }
+
+/* П.23: заголовок секции с прогрессом, фаза утверждения и ручная правка плана. */
+.vw-plan-label { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.vw-plan-progress { font-size: 10px; font-weight: 600; letter-spacing: 0; color: var(--vw-text-faint); }
+.vw-plan-hint {
+	margin-bottom: 8px;
+	padding: 7px 9px;
+	border-radius: 8px;
+	background: var(--vw-warn-bg);
+	border: 1px solid var(--vw-warn-border);
+	color: var(--vw-warn-deep);
+	font-size: 11px;
+	line-height: 1.4;
+}
+.vw-plan-actions { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
+.vw-plan-auto { display: flex; align-items: center; margin-bottom: 8px; }
+.vibewp-live-segment { display: contents; }
+
+/* п.72: сводка затрат по завершённой задаче — «Кредитов: N · шагов · модель» */
+.vibewp-run-summary {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 6px;
+	width: fit-content;
+	max-width: 100%;
+	margin: 10px 0 4px;
+	padding: 7px 14px;
+	background: var(--vw-accent-light);
+	color: var(--vw-text-heading);
+	border: 1px solid var(--vw-border-faint);
+	border-radius: 999px;
+	font-size: 12px;
+	line-height: 1.4;
+}
+.vibewp-run-summary-sep {
+	color: var(--vw-text-faint);
+	margin: 0 2px;
+}
+.vw-plan-editor { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.vw-plan-editor-tasks { display: flex; flex-direction: column; gap: 8px; }
+.vw-plan-edit-task {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	padding: 8px;
+	border: 1px solid var(--vw-border);
+	border-radius: 8px;
+	background: var(--vw-bg-subtle);
+}
+.vw-plan-edit-task--done { opacity: .6; }
+.vw-plan-edit-task input {
+	width: 100%;
+	box-sizing: border-box;
+	font-size: 12px;
+	padding: 5px 7px;
+	border-radius: 6px;
+	border: 1px solid var(--vw-border);
+	background: var(--vw-bg-input);
+	color: var(--vw-text);
+}
+.vw-plan-edit-task input:disabled { background: var(--vw-bg-muted); color: var(--vw-text-muted); }
+.vw-plan-edit-head {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	font-size: 10px;
+	text-transform: uppercase;
+	letter-spacing: .5px;
+	color: var(--vw-text-faint);
+}
+.vw-plan-edit-x {
+	margin-inline-start: auto;
+	background: none;
+	border: 0;
+	cursor: pointer;
+	color: var(--vw-text-faint);
+	font-size: 14px;
+	line-height: 1;
+	padding: 0 2px;
+}
+.vw-plan-edit-x:hover { color: var(--vw-danger); }
+.vw-plan-editor-bar { display: flex; align-items: center; gap: 6px; }
+.vw-plan-editor-spacer { flex: 1; }
+
+/* Spinner */
+@keyframes vw-spin {
+	from { transform: rotate(0deg); }
+	to { transform: rotate(360deg); }
+}
+.vw-spinner {
+	animation: vw-spin 1s linear infinite;
+}
+
+/* ========== FAQ / СПРАВКА ========== */
+.vw-faq-section {
+	padding: 16px 0;
+	border-bottom: 1px solid var(--vw-border-faint);
+}
+.vw-faq-section:last-child { border-bottom: none; }
+.vw-faq-title {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--vw-text);
+	margin: 0 0 8px;
+}
+.vw-faq-text {
+	font-size: 14px;
+	color: var(--vw-text-body);
+	line-height: 1.6;
+	margin: 0;
+}
+.vw-faq-text a {
+	color: var(--vw-accent);
+	text-decoration: none;
+}
+.vw-faq-text a:hover { text-decoration: underline; }
+.vw-faq-agents {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.vw-faq-agent {
+	padding: 10px 14px;
+	background: var(--vw-bg-subtle);
+	border: 1px solid var(--vw-border);
+	border-radius: 8px;
+	font-size: 13px;
+	color: var(--vw-text-body);
+	line-height: 1.5;
+}
+.vw-faq-agent strong {
+	color: var(--vw-text);
+}
+.vw-faq-example {
+	padding: 12px 16px;
+	background: var(--vw-bg-code);
+	border-radius: 8px;
+	margin-top: 6px;
+}
+.vw-faq-example code {
+	font-family: 'SF Mono', Menlo, Consolas, monospace;
+	font-size: 13px;
+	color: var(--vw-code-text);
+	line-height: 1.5;
+}
+.vw-faq-placeholder {
+	text-align: center;
+	padding: 48px 20px;
+	color: var(--vw-text-faint);
+}
+.vw-faq-placeholder svg {
+	margin-bottom: 12px;
+	opacity: .5;
+}
+.vw-faq-placeholder p {
+	font-size: 15px;
+	font-weight: 600;
+	color: var(--vw-text-muted);
+	margin: 0 0 4px;
+}
+.vw-faq-placeholder span {
+	font-size: 13px;
+}
+
+/* --- Настройки: бэкенд-статус и BYOK (п.72) --- */
+.vw-backend-status {
+	padding: 14px 16px;
+	border: 1px solid var(--vw-border);
+	border-radius: 8px;
+	background: var(--vw-bg-soft, rgba(0, 0, 0, 0.02));
+	margin-bottom: 16px;
+}
+.vw-backend-status-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin: 6px 0 8px;
+}
+.vw-badge--ok {
+	background: rgba(34, 197, 94, 0.15);
+	color: #22c55e;
+	padding: 4px 10px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 500;
+}
+.vw-backend-model {
+	color: var(--vw-text);
+	font-size: 13px;
+	font-family: 'SF Mono', Menlo, Consolas, monospace;
+}
+.vw-byok-locked .vw-field-hint {
+	color: var(--vw-text-muted);
+	font-style: italic;
+}
+.vw-byok-fields {
+	margin-left: 8px;
+	padding-left: 14px;
+	border-left: 2px solid var(--vw-accent);
+}
+
+/* ========== ДОДЕЛКИ LAST MILE ========== */
+
+/* Обёртка ленты: держит водяной знак номера чата поверх сообщений. */
+.vw-messages-wrap {
+	position: relative;
+	flex: 1;
+	min-height: 0;
+	display: flex;
+	flex-direction: column;
+}
+/* Водяной знак «#N» в левом верхнем углу ленты — ненавязчивый, не кликабельный. */
+.vw-chat-watermark {
+	position: absolute;
+	top: 8px;
+	inset-inline-start: 12px;
+	z-index: 1;
+	font-size: 11px;
+	font-weight: 600;
+	color: var(--vw-text-faint);
+	opacity: .35;
+	pointer-events: none;
+	user-select: none;
+}
+
+/* Спиннер у активного работающего чата в списке. */
+.vw-chat-running {
+	display: inline-flex;
+	align-items: center;
+	color: var(--vw-accent);
+	flex-shrink: 0;
+}
+
+/* Поле инлайн-переименования чата в шапке. */
+.vw-chat-title-input {
+	font-weight: 700;
+	font-size: 16px;
+	color: var(--vw-text);
+	background: var(--vw-bg-input);
+	border: 1px solid var(--vw-accent);
+	border-radius: 6px;
+	padding: 2px 6px;
+	min-width: 120px;
+	max-width: 100%;
+}
+
+/* Надпись «Отправить» плавно сворачивается, когда агент занят (остаётся стрелка). */
+.vw-send-label {
+	max-width: 200px;
+	overflow: hidden;
+	white-space: nowrap;
+	transition: max-width .18s ease, opacity .18s ease, margin .18s ease;
+}
+.vw-btn--send-busy .vw-send-label {
+	max-width: 0;
+	opacity: 0;
+	margin: 0;
+}
+.vw-btn--send-busy { padding: 10px; min-width: 40px; display: flex; justify-content: center; align-items: center; }
+
+/* Немедленный (жёсткий) стоп — ярче обычного, когда агент уже мягко останавливается. */
+@keyframes vw-stop-glow {
+	0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .5); }
+	50% { box-shadow: 0 0 0 4px rgba(239, 68, 68, 0); }
+}
+.vw-btn--stop--hard {
+	background: #b91c1c;
+	border-color: #b91c1c;
+	color: #fff;
+	font-weight: 700;
+	animation: vw-stop-glow 1.3s ease-in-out infinite;
+}
+.vw-btn--stop--hard:hover {
+	background: #991b1b;
+	border-color: #991b1b;
+	color: #fff;
+}
+
+/* Кнопка «вернуться сюда» (откат к промту) внутри user-сообщения. */
+.vw-revert-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 5px;
+	margin-top: 8px;
+	padding: 4px 10px;
+	background: none;
+	border: 1px solid var(--vw-border);
+	border-radius: 999px;
+	color: var(--vw-text-muted);
+	font-size: 11px;
+	cursor: pointer;
+	transition: all .12s;
+}
+.vw-revert-btn:hover:not(:disabled) {
+	color: var(--vw-danger);
+	border-color: var(--vw-danger);
+}
+.vw-revert-btn:disabled { opacity: .35; cursor: default; }
+
+/* Красные кнопки отката в модалке файлов: одиночный откат и «откатить всё». */
+#vibewp-files-modal .vibewp-btn-rollback {
+	color: var(--vw-danger);
+	border-color: var(--vw-danger);
+}
+#vibewp-files-modal .vibewp-btn-rollback:hover {
+	background: var(--vw-danger);
+	color: #fff;
+}
+#vibewp-rollback-all {
+	background: var(--vw-danger);
+	border-color: var(--vw-danger);
+	color: #fff;
+	font-weight: 600;
+}
+#vibewp-rollback-all:hover {
+	background: var(--vw-danger-hover);
+	border-color: var(--vw-danger-hover);
+	color: #fff;
+}
+
+/* Крестик «отменить план» в заголовке секции плана. */
+.vw-plan-clear {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	padding: 0;
+	background: none;
+	border: 1px solid transparent;
+	border-radius: 6px;
+	color: var(--vw-text-faint);
+	cursor: pointer;
+	transition: all .12s;
+}
+.vw-plan-clear:hover {
+	color: var(--vw-danger);
+	border-color: var(--vw-danger);
+}
+
+/* === ДОДЕЛКИ LAST MILE: Загрузка файлов в чат (v0.10.8) === */
+
+/* П.7 (раунд 2): скрепка живёт внутри поля ввода — маленькая, без обводки.
+   Сам .vw-composer-inputwrap объявлен рядом с .vw-composer-input. */
+.vw-btn-attach-inline {
+	position: absolute;
+	right: 9px;
+	bottom: 9px;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: none;
+	border: none;
+	border-radius: 6px;
+	color: var(--vw-text-faint);
+	cursor: pointer;
+	transition: color .12s;
+}
+.vw-btn-attach-inline:hover:not(:disabled) { color: var(--vw-accent); }
+.vw-btn-attach-inline:disabled { opacity: .4; cursor: default; }
+
+/* Превью загруженных файлов. */
+.vw-attachments-preview {
+	display: none;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 8px;
+	margin-bottom: 8px;
+	background: var(--vw-bg-subtle);
+	border-radius: 8px;
+}
+.vw-attachment-item {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 10px;
+	background: var(--vw-bg);
+	border: 1px solid var(--vw-border);
+	border-radius: 6px;
+	font-size: 13px;
+}
+.vw-attachment-image img {
+	width: 60px;
+	height: 60px;
+	object-fit: cover;
+	border-radius: 4px;
+}
+.vw-attachment-icon {
+	font-size: 20px;
+}
+.vw-attachment-name {
+	max-width: 150px;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+.vw-attachment-remove {
+	position: absolute;
+	top: -6px;
+	right: -6px;
+	width: 18px;
+	height: 18px;
+	padding: 0;
+	background: var(--vw-danger);
+	border: 1px solid var(--vw-bg);
+	border-radius: 50%;
+	color: #fff;
+	font-size: 14px;
+	line-height: 1;
+	cursor: pointer;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+}
+.vw-attachment-remove:hover {
+	background: var(--vw-danger-hover);
+}
+
+/* Drag & drop подсветка композера. */
+.vw-composer--dragover {
+	border-color: var(--vw-accent);
+	background: var(--vw-bg-hover);
+}
+
+/* ========== ПОДПИСКА (VibeWP_Gateway) ========== */
+
+/* Баннер тарифной блокировки: причина + CTA, поверх ленты чата. */
+.vw-gw-banner {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 10px 20px;
+	background: var(--vw-error-bg);
+	border-bottom: 1px solid var(--vw-error-border);
+	color: var(--vw-text-body);
+	font-size: 13px;
+}
+.vw-gw-banner-text { flex: 1 1 auto; min-width: 0; }
+.vw-gw-banner-cta { flex-shrink: 0; }
+.vw-gw-banner-close {
+	flex-shrink: 0;
+	background: none;
+	border: 0;
+	color: var(--vw-text-muted);
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+	padding: 0 4px;
+}
+.vw-gw-banner-close:hover { color: var(--vw-danger); }
+
+/* Серверная плашка gateway.alertForUsers (§3.2): текст шлюза, не ошибка плагина. */
+.vw-gw-alert {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	flex-wrap: wrap;
+	padding: 10px 20px;
+	font-size: 13px;
+}
+.vw-gw-alert--update {
+	background: var(--vw-warn-bg);
+	border-bottom: 1px solid var(--vw-warn-border);
+	color: var(--vw-warn-deep);
+}
+.vw-gw-alert--custom {
+	background: #dcfce7;
+	border-bottom: 1px solid #86efac;
+	color: #15803d;
+}
+.vw-gw-alert-text { flex: 1 1 auto; min-width: 0; }
+.vw-gw-alert-cta { flex-shrink: 0; }
+.vw-gw-alert-close {
+	flex-shrink: 0;
+	background: none;
+	border: none;
+	font-size: 18px;
+	line-height: 1;
+	padding: 2px 6px;
+	cursor: pointer;
+	opacity: .6;
+	color: inherit;
+}
+.vw-gw-alert-close:hover { opacity: 1; }
+
+/* Карточка подписки на экране настроек. */
+.vw-gw-root { max-width: 720px; }
+.vw-gw-card {
+	background: var(--vw-bg-card);
+	border: 1px solid var(--vw-border);
+	border-radius: 12px;
+	padding: 18px 20px;
+}
+.vw-gw-title { margin: 0 0 6px; font-size: 15px; font-weight: 600; color: var(--vw-text-heading); }
+.vw-gw-lead { margin: 0 0 14px; font-size: 13px; color: var(--vw-text-muted); }
+.vw-gw-rows { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
+.vw-gw-row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	padding: 6px 0;
+	border-bottom: 1px dashed var(--vw-border-faint);
+	font-size: 13px;
+}
+.vw-gw-row:last-child { border-bottom: 0; }
+.vw-gw-row-label { color: var(--vw-text-muted); flex-shrink: 0; }
+.vw-gw-row-value { text-align: right; color: var(--vw-text-body); word-break: break-word; }
+.vw-gw-row-value code { font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; }
+.vw-gw-num { font-weight: 600; font-size: 15px; }
+.vw-gw-num--low { color: var(--vw-warn-heading); }
+.vw-gw-num--out { color: var(--vw-danger); }
+.vw-gw-badge {
+	display: inline-block;
+	margin-left: 6px;
+	padding: 1px 8px;
+	border-radius: 999px;
+	background: var(--vw-bg-muted);
+	color: var(--vw-text-muted);
+	font-size: 11px;
+}
+.vw-gw-badge--active { background: var(--vw-ok-bg); border: 1px solid var(--vw-ok-border); color: var(--vw-ok-text); }
+.vw-gw-badge--past_due,
+.vw-gw-badge--trialing { background: var(--vw-warn-bg); border: 1px solid var(--vw-warn-border); color: var(--vw-warn-deep); }
+.vw-gw-badge--canceled,
+.vw-gw-badge--unpaid,
+.vw-gw-badge--incomplete_expired { background: var(--vw-error-bg); border: 1px solid var(--vw-error-border); color: var(--vw-text-body); }
+.vw-gw-warn {
+	background: var(--vw-warn-bg);
+	border: 1px solid var(--vw-warn-border);
+	border-radius: 8px;
+	padding: 8px 12px;
+	margin-bottom: 10px;
+	font-size: 12px;
+	color: var(--vw-warn-deep);
+}
+.vw-gw-error {
+	background: var(--vw-error-bg);
+	border: 1px solid var(--vw-error-border);
+	border-radius: 8px;
+	padding: 8px 12px;
+	margin-bottom: 10px;
+	font-size: 12px;
+	color: var(--vw-text-body);
+}
+.vw-gw-code {
+	display: inline-block;
+	margin-left: 4px;
+	padding: 0 6px;
+	border: 1px solid var(--vw-error-soft);
+	border-radius: 6px;
+	font-family: 'SF Mono', Menlo, Consolas, monospace;
+	font-size: 11px;
+}
+.vw-gw-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.vw-gw-footnote { margin: 12px 0 0; font-size: 11px; color: var(--vw-text-faint); }
+/* Секция слотов активации: список привязанных сайтов с кнопками «Отвязать». */
+.vw-gw-slots { margin: 12px 0; padding: 10px; background: var(--vw-bg-input); border-radius: 6px; }
+.vw-gw-slots-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.vw-gw-slots-title { font-weight: 500; font-size: 13px; color: var(--vw-text); }
+.vw-gw-slots-count { font-size: 12px; color: var(--vw-text-muted); }
+.vw-gw-slots-loading { font-size: 12px; color: var(--vw-text-faint); padding: 4px 0; }
+.vw-gw-slots-empty { font-size: 12px; color: var(--vw-text-faint); margin: 4px 0; }
+.vw-gw-slots-list { display: flex; flex-direction: column; gap: 6px; }
+.vw-gw-slot-item {
+	display: flex; justify-content: space-between; align-items: center;
+	padding: 6px 8px; background: var(--vw-bg); border-radius: 4px;
+}
+.vw-gw-slot-info { font-size: 12px; color: var(--vw-text); }
+.vw-gw-slot-info code { font-size: 11px; color: var(--vw-text-muted); }
+.vw-gw-slots-current { font-size: 11px; color: var(--vw-text-faint); margin-left: 4px; }
+.vw-gw-slot-action { flex-shrink: 0; }
+.vw-btn--sm { padding: 3px 8px; font-size: 11px; }
+/* Модальное окно ключа подписки.
+   ВНИМАНИЕ: здесь заново объявлялись БАЗОВЫЕ .vw-modal-overlay/.vw-modal, а не
+   собственные селекторы. Из-за равной специфичности (один класс) эти правила
+   лежат ниже в файле и перебивали одноимённые базовые (строки 1340/1357), то
+   есть действовали на ВСЕ модалки сразу. В частности max-width: 480px глушил
+   .vw-pricing-modal (1100px, строка 1513) — карточки тарифов не влезали и
+   уезжали за край с горизонтальным скроллом; он же жал .vw-modal-card
+   (max-width: 800px) в модалке файлов. Ширины из базового блока убраны, узкое
+   окно теперь просит узкий модификатор явно. */
+.vw-modal-overlay {
+	position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100000;
+	display: flex; align-items: center; justify-content: center;
+}
+/* Фолбэки обязательны: --vw-bg-card и --vw-border объявлены на .vibewp-wrap и не
+   докаскадируют до оверлея, который JS вешает на <body>. Без них это правило,
+   стоящее в файле позже базового .vw-modal (строка ~1677 с фолбэком #ffffff),
+   молча переопределял его и оставлял окно прозрачным в светлой теме.
+   Тёмную тему спасает только override ниже по data-vibewp-theme="dark". */
+.vw-modal {
+	background: var(--vw-bg-card, #ffffff); border: 1px solid var(--vw-border, #e4e1ec); border-radius: var(--vw-radius-lg);
+	box-shadow: var(--vw-shadow-xl);
+}
+/* Всплывающие окна в один столбец ввода (ключ шлюза, подтверждение апгрейда):
+   базовых 720px им много. */
+.vw-modal--narrow { max-width: 480px; }
+.vw-modal-header {
+	display: flex; justify-content: space-between; align-items: center;
+	padding: 12px 16px; border-bottom: 1px solid var(--vw-border);
+}
+.vw-modal-header h3 { margin: 0; font-size: 14px; font-weight: 500; }
+.vw-modal-close {
+	background: none; border: none; font-size: 20px; cursor: pointer;
+	color: var(--vw-text-muted); padding: 0 4px;
+}
+.vw-modal-close:hover { color: var(--vw-text); }
+.vw-modal-body { padding: 16px; }
+.vw-gw-key-input {
+	width: 100%; padding: 8px 10px; font-family: 'SF Mono', Menlo, Consolas, monospace;
+	font-size: 12px; margin-bottom: 12px;
+}
+.vw-gw-key-actions { display: flex; gap: 8px; }
+.vw-gw-key-hint { margin: 12px 0 0; font-size: 11px; color: var(--vw-text-faint); }
+/* Поле ввода ключа подписки в idle-карточке. */
+.vw-gw-key-input-section { margin: 12px 0; }
+.vw-gw-key-label { display: block; font-size: 12px; color: var(--vw-text-muted); margin-bottom: 4px; }
+.vw-gw-key-row { display: flex; gap: 8px; }
+.vw-gw-key-field { flex: 1; font-family: 'SF Mono', Menlo, Consolas, monospace; font-size: 12px; }
+.vw-btn--danger {
+	background: none;
+	border-color: var(--vw-error-border);
+	color: var(--vw-danger);
+}
+.vw-btn--danger:hover { background: var(--vw-error-bg); border-color: var(--vw-danger); color: var(--vw-danger-hover); }
+
+/* Баланс подписки в правой панели: остаток/всего + примечание о плане. */
+.vw-balance-of {
+	margin-left: 6px;
+	color: var(--vw-text-faint);
+	font-size: 12px;
+}
+.vw-balance-note { margin-top: 4px; font-size: 11px; color: var(--vw-text-muted); }
+/* T-9: прогресс-бар баланса и кнопка обновления */
+.vw-balance-progress {
+	width: 100%;
+	height: 8px;
+	background: var(--vw-bg);
+	border-radius: 4px;
+	overflow: hidden;
+	margin-top: 8px;
+}
+.vw-balance-progress-bar {
+	height: 100%;
+	border-radius: 4px;
+	transition: width 0.3s ease, background 0.3s ease;
+}
+.vw-balance-percent {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--vw-text-muted);
+	margin-top: 4px;
+}
+.vw-balance-refresh {
+	background: none;
+	border: none;
+	cursor: pointer;
+	padding: 4px;
+	color: var(--vw-text-muted);
+	transition: all 0.15s;
+	border-radius: 4px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	margin-left: auto;
+}
+.vw-balance-refresh:hover {
+	color: var(--vw-accent);
+	background: var(--vw-bg-hover);
+}
+.vw-balance-refresh:disabled {
+	opacity: 0.5;
+	cursor: not-allowed;
+}
+.vw-balance-refresh svg {
+	animation: none;
+}
+.vw-balance-refresh.spinning svg {
+	animation: vw-spin 0.8s linear infinite;
+}
+
+/* ==========================================================================
+   Пользовательское соглашение (TOS) — экран при первом запуске
+   ========================================================================== */
+
+.vibewp-tos-wrap {
+	display: flex;
+	align-items: flex-start;
+	justify-content: center;
+	min-height: calc(100vh - 120px);
+	padding: 40px 20px;
+}
+
+.vibewp-tos-card {
+	max-width: 640px;
+	width: 100%;
+	background: var(--vw-bg-card, #fff);
+	border-radius: 12px;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+	padding: 32px;
+}
+
+.vibewp-tos-title {
+	font-size: 24px;
+	font-weight: 600;
+	margin: 0 0 8px;
+	color: var(--vw-text, #1d2327);
+}
+
+.vibewp-tos-subtitle {
+	font-size: 14px;
+	color: var(--vw-text-muted, #646970);
+	margin: 0 0 24px;
+}
+
+.vibewp-tos-content {
+	max-height: 400px;
+	overflow-y: auto;
+	border: 1px solid var(--vw-border, #c3c4c7);
+	border-radius: 8px;
+	padding: 20px;
+	margin-bottom: 24px;
+	background: var(--vw-bg-subtle, #f6f7f7);
+}
+
+.vibewp-tos-section {
+	margin-bottom: 20px;
+}
+
+.vibewp-tos-section:last-child {
+	margin-bottom: 0;
+}
+
+.vibewp-tos-section-title {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	font-size: 16px;
+	font-weight: 600;
+	margin: 0 0 12px;
+	color: var(--vw-text, #1d2327);
+}
+
+.vibewp-tos-icon {
+	font-size: 18px;
+}
+
+.vibewp-tos-list {
+	margin: 0;
+	padding-left: 24px;
+}
+
+.vibewp-tos-list li {
+	margin-bottom: 8px;
+	font-size: 14px;
+	line-height: 1.5;
+	color: var(--vw-text, #1d2327);
+}
+
+.vibewp-tos-list li:last-child {
+	margin-bottom: 0;
+}
+
+.vibewp-tos-text {
+	margin: 0 0 12px;
+	font-size: 14px;
+	line-height: 1.6;
+	color: var(--vw-text, #1d2327);
+}
+
+.vibewp-tos-text:last-child {
+	margin-bottom: 0;
+}
+
+.vibewp-tos-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 16px;
+}
+
+.vibewp-tos-checkbox-label {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	cursor: pointer;
+	font-size: 14px;
+	font-weight: 500;
+	color: var(--vw-text, #1d2327);
+}
+
+.vibewp-tos-checkbox {
+	width: 18px;
+	height: 18px;
+	cursor: pointer;
+	accent-color: var(--vw-accent, #2271b1);
+}
+
+.vibewp-tos-hint {
+	margin: 0;
+	padding: 8px 12px;
+	background: #fcf0f0;
+	border: 1px solid #d63638;
+	border-radius: 6px;
+	font-size: 13px;
+	color: #d63638;
+}
+
+.vibewp-tos-error {
+	margin: 0 0 8px;
+	padding: 10px 14px;
+	background: #fcf0f0;
+	border: 1px solid #d63638;
+	border-radius: 6px;
+	font-size: 13px;
+	color: #d63638;
+	line-height: 1.4;
+}
+
+.vibewp-tos-buttons {
+	display: flex;
+	gap: 12px;
+	justify-content: flex-end;
+}
+
+.vibewp-tos-btn {
+	padding: 10px 20px;
+	border-radius: 6px;
+	font-size: 14px;
+	font-weight: 500;
+	cursor: pointer;
+	transition: all 0.15s ease;
+	text-decoration: none;
+	border: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+}
+
+.vibewp-tos-btn-decline {
+	background: var(--vw-bg-subtle, #f6f7f7);
+	color: var(--vw-text-muted, #646970);
+	border: 1px solid var(--vw-border, #c3c4c7);
+}
+
+.vibewp-tos-btn-decline:hover {
+	background: var(--vw-bg-hover, #f0f0f1);
+	color: var(--vw-text, #1d2327);
+}
+
+.vibewp-tos-btn-accept {
+	background: var(--vw-accent, #2271b1);
+	color: #fff;
+}
+
+.vibewp-tos-btn-accept:hover {
+	background: var(--vw-accent-hover, #135e96);
+}
+
+.vibewp-tos-btn-accept:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+/* Адаптивность для мобильных */
+@media (max-width: 600px) {
+	.vibewp-tos-wrap {
+		padding: 20px 12px;
+	}
+	.vibewp-tos-card {
+		padding: 20px;
+	}
+	.vibewp-tos-content {
+		max-height: 300px;
+		padding: 16px;
+	}
+	.vibewp-tos-buttons {
+		flex-direction: column;
+	}
+	.vibewp-tos-btn {
+		width: 100%;
+	}
+}
+
+/* ==========================================================================
+   Warning bar — предупреждение «агент не настроен» + кнопка активации
+   ========================================================================== */
+
+.vw-warn-bar {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	padding: 12px 16px;
+	background: #fef3cd;
+	border: 1px solid #ffc107;
+	border-radius: 8px;
+	margin-bottom: 16px;
+	font-size: 14px;
+	color: #664d03;
+	flex-wrap: wrap;
+}
+
+.vw-warn-bar svg {
+	flex-shrink: 0;
+	color: #664d03;
+}
+
+.vw-warn-bar span {
+	flex: 1;
+	min-width: 200px;
+}
+
+.vw-warn-bar-btn {
+	display: inline-flex;
+	align-items: center;
+	padding: 6px 14px;
+	background: #664d03;
+	color: #fff;
+	border-radius: 6px;
+	text-decoration: none;
+	font-size: 13px;
+	font-weight: 500;
+	white-space: nowrap;
+	transition: background 0.15s;
+}
+
+.vw-warn-bar-btn:hover {
+	background: #4d3a02;
+	color: #fff;
+}
+
+/* Закрытие плашки: цвет берётся у самой плашки, поэтому тёмная тема не нуждается
+   в отдельном правиле. */
+.vw-warn-bar-close {
+	flex-shrink: 0;
+	background: none;
+	border: 0;
+	color: currentColor;
+	opacity: 0.6;
+	font-size: 18px;
+	line-height: 1;
+	cursor: pointer;
+	padding: 0 4px;
+	transition: opacity 0.15s;
+}
+
+.vw-warn-bar-close:hover,
+.vw-warn-bar-close:focus-visible {
+	opacity: 1;
+}
+
+/* Тёмная тема */
+.vibewp-theme-dark .vw-warn-bar {
+	background: #332b00;
+	border-color: #665200;
+	color: #ffd95c;
+}
+
+.vibewp-theme-dark .vw-warn-bar svg {
+	color: #ffd95c;
+}
+
+.vibewp-theme-dark .vw-warn-bar-btn {
+	background: #ffd95c;
+	color: #332b00;
+}
+
+.vibewp-theme-dark .vw-warn-bar-btn:hover {
+	background: #ffe680;
+}
+
+/* ==========================================================================
+   Транспорт: большие плашки выбора (Via Server / BYOK)
+   ========================================================================== */
+
+.vw-transport-cards {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-bottom: 24px;
+}
+
+.vw-transport-card {
+	position: relative;
+	display: block;
+	cursor: pointer;
+	border: 2px solid var(--vw-border, #dcdcde);
+	border-radius: 12px;
+	background: var(--vw-bg-card, #fff);
+	transition: all 0.2s ease;
+	padding: 0;
+}
+
+.vw-transport-card:hover {
+	border-color: var(--vw-accent, #2271b1);
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.vw-transport-card--active {
+	border-color: var(--vw-accent, #2271b1);
+	background: var(--vw-bg-subtle, #f0f6fc);
+	box-shadow: 0 0 0 1px var(--vw-accent, #2271b1);
+}
+
+.vw-transport-card--locked {
+	opacity: 0.6;
+}
+
+.vw-transport-card--locked:hover {
+	border-color: var(--vw-border, #dcdcde);
+	box-shadow: none;
+}
+
+.vw-transport-radio {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+	width: 0;
+	height: 0;
+}
+
+.vw-transport-card-content {
+	display: flex;
+	gap: 16px;
+	padding: 20px;
+}
+
+.vw-transport-card-icon {
+	font-size: 32px;
+	line-height: 1;
+	flex-shrink: 0;
+}
+
+.vw-transport-card-body {
+	flex: 1;
+	min-width: 0;
+}
+
+.vw-transport-card-title {
+	font-size: 16px;
+	font-weight: 600;
+	color: var(--vw-text, #1d2327);
+	margin-bottom: 4px;
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.vw-transport-lock {
+	font-size: 14px;
+}
+
+.vw-transport-card-desc {
+	font-size: 13px;
+	color: var(--vw-text-muted, #646970);
+	line-height: 1.5;
+}
+
+.vw-transport-upgrade-link {
+	color: var(--vw-accent, #2271b1);
+	text-decoration: underline;
+	cursor: pointer;
+}
+
+.vw-transport-upgrade-link:hover {
+	text-decoration: none;
+}
+
+/* Тёмная тема — явный выбор dark (авто-тема уже покрыта CSS-переменными
+   в блоке @media (prefers-color-scheme: dark), поэтому здесь только explicit). */
+.vibewp-wrap[data-vibewp-theme="dark"] .vw-transport-card {
+	background: var(--vw-bg-card, #1e1e1e);
+	border-color: var(--vw-border, #3c3c3c);
+}
+
+.vibewp-wrap[data-vibewp-theme="dark"] .vw-transport-card--active {
+	background: var(--vw-bg-subtle, #2a2d3e);
+	border-color: var(--vw-accent, #72aee6);
+	box-shadow: 0 0 0 1px var(--vw-accent, #72aee6);
+}
+
+.vibewp-wrap[data-vibewp-theme="dark"] .vw-transport-card-title {
+	color: var(--vw-text, #f0f0f0);
+}
+
+.vibewp-wrap[data-vibewp-theme="dark"] .vw-transport-card-desc {
+	color: var(--vw-text-muted, #a0a0a0);
+}
+
+/* ========== ПАНЕЛЬ БАЛАНСА (карточка «Использование») ========== */
+.vw-balance-card {
+	background: var(--vw-bg-card, #ffffff);
+	border: 1px solid var(--vw-border, #e4e1ec);
+	border-radius: 12px;
+	padding: 16px;
+	flex-shrink: 0;
+}
+
+/* Панель баланса внутри левой панели */
+.vw-chatlist-panel .vw-balance-card {
+	margin: 0 12px 12px;
+}
+
+.vw-balance-card-header {
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 12px;
+}
+
+.vw-balance-card-title {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--vw-text, #1a1625);
+}
+
+.vw-balance-refresh {
+	background: none;
+	border: none;
+	cursor: pointer;
+	color: var(--vw-text-muted, #6e6880);
+	padding: 4px;
+	border-radius: 6px;
+	transition: color 0.15s, background 0.15s;
+}
+
+.vw-balance-refresh:hover {
+	color: var(--vw-accent, #7c3aed);
+	background: var(--vw-bg-hover, #ece9f4);
+}
+
+.vw-balance-progress-row {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	margin-bottom: 8px;
+}
+
+.vw-balance-progress {
+	flex: 1;
+	height: 8px;
+	background: var(--vw-bg-muted, #f0eef5);
+	border-radius: 4px;
+	overflow: hidden;
+}
+
+.vw-balance-progress-bar {
+	height: 100%;
+	background: var(--vw-accent, #7c3aed);
+	border-radius: 4px;
+	transition: width 0.3s ease;
+}
+
+.vw-balance-percent {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--vw-text, #1a1625);
+	min-width: 40px;
+	text-align: right;
+}
+
+.vw-balance-usage {
+	font-size: 13px;
+	color: var(--vw-text-muted, #6e6880);
+	margin-bottom: 8px;
+}
+
+.vw-balance-daily {
+	font-size: 12px;
+	color: var(--vw-text-muted, #6e6880);
+	margin-bottom: 12px;
+	padding-top: 8px;
+	border-top: 1px solid var(--vw-border-faint, #ddd8ea);
+}
+
+/* Дневной лимит выбран: счётчик подсвечиваем, но работу не блокируем —
+   запросы в день смягчённее кредитов, а лимит обнуляется через сутки. */
+.vw-balance-daily--over {
+	color: var(--vw-danger, #c0392b);
+	cursor: help;
+}
+
+.vw-balance-upgrade-btn {
+	width: 100%;
+	padding: 10px;
+	background: var(--vw-bg-subtle, #f8f7fb);
+	border: 1px solid var(--vw-border, #e4e1ec);
+	border-radius: 8px;
+	color: var(--vw-accent, #7c3aed);
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	transition: background 0.15s, border-color 0.15s;
+}
+
+.vw-balance-upgrade-btn:hover {
+	background: var(--vw-accent-light, #ede9fe);
+	border-color: var(--vw-accent, #7c3aed);
+}
+
+/* Тёмная тема */
+.vibewp-theme-dark .vw-balance-card {
+	background: var(--vw-bg, #1e1e1e);
+	border-color: var(--vw-border, #3c3c3c);
+}
+
+.vibewp-theme-dark .vw-balance-card-title {
+	color: var(--vw-text, #f0f0f0);
+}
+
+.vibewp-theme-dark .vw-balance-progress {
+	background: var(--vw-bg-muted, #2a2a2a);
+}
+
+.vibewp-theme-dark .vw-balance-percent {
+	color: var(--vw-text, #f0f0f0);
+}
+
+.vibewp-theme-dark .vw-balance-usage,
+.vibewp-theme-dark .vw-balance-daily {
+	color: var(--vw-text-muted, #a0a0a0);
+}
+
+.vibewp-theme-dark .vw-balance-upgrade-btn {
+	background: var(--vw-bg-subtle, #2a2d3e);
+	border-color: var(--vw-border, #3c3c3c);
+}
+
+.vibewp-theme-dark .vw-balance-upgrade-btn:hover {
+	background: var(--vw-bg-hover, #3a3d4e);
+}
+
+/* ---------- Песочница (sandboxTZ.md) ---------- */
+.vw-sandbox-modal {
+	max-width: 1000px;
+}
+.vw-sandbox-body {
+	padding: 16px 24px;
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+.vw-sandbox-status {
+	margin: 0;
+	font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+	white-space: pre-line;
+	word-break: break-word;
+	color: var(--vw-text-muted, #666);
+	background: var(--vw-bg-hover, #f4f4f5);
+	border: 1px solid var(--vw-border, #e2e2e2);
+	border-radius: 8px;
+	padding: 10px 12px;
+	max-height: 120px;
+	overflow-y: auto;
+}
+.vw-sandbox-frame-wrap {
+	border: 1px solid var(--vw-border, #e2e2e2);
+	border-radius: 10px;
+	overflow: hidden;
+	background: var(--vw-bg-card, #fff);
+}
+.vw-sandbox-frame {
+	display: block;
+	width: 100%;
+	height: 58vh;
+	border: 0;
+}
+.vw-sandbox-note {
+	font-size: 12px;
+	color: var(--vw-text-muted, #666);
+	word-break: break-word;
+}
+.vw-sandbox-actions {
+	padding: 0 24px 20px;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	justify-content: flex-end;
+}
+
+/* Тёмная тема для модалки песочницы */
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-sandbox-modal,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-sandbox-modal {
+	background: #1a1830;
+	color: #e8e4f0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-sandbox-status,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-sandbox-status {
+	background: #221f3a;
+	border-color: #2e2a4a;
+	color: #9892b0;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-sandbox-frame-wrap,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-sandbox-frame-wrap {
+	background: #221f3a;
+	border-color: #2e2a4a;
+}
+.vw-modal-overlay[data-vibewp-theme="dark"] .vw-sandbox-note,
+.vw-modal-overlay[data-vibewp-theme="auto"] .vw-sandbox-note {
+	color: #9892b0;
+}
+
+/* Тосты-уведомления (тумблер «Песочница» и др. переключатели режима чата). */
+.vw-toast-host {
+	position: fixed;
+	left: 50%;
+	bottom: 28px;
+	transform: translateX(-50%);
+	z-index: 100000;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 8px;
+	pointer-events: none;
+}
+.vw-toast {
+	max-width: min(520px, 90vw);
+	padding: 10px 16px;
+	border-radius: var(--vw-radius-md);
+	font-size: 13px;
+	line-height: 1.4;
+	color: #fff;
+	background: rgba(30, 32, 38, 0.94);
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.28), 0 2px 8px rgba(0, 0, 0, 0.15);
+	backdrop-filter: blur(8px);
+	-webkit-backdrop-filter: blur(8px);
+	transition: opacity var(--vw-duration-slow) var(--vw-ease-out),
+			transform var(--vw-duration-slow) var(--vw-ease-out);
+}
+.vw-toast--ok { background: rgba(24, 128, 74, 0.96); }
+.vw-toast--warn { background: rgba(176, 106, 12, 0.96); }
+.vw-toast--hide { opacity: 0; transform: translateY(8px) scale(0.97); }

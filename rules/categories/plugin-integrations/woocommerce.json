@@ -1,0 +1,13 @@
+{
+  "id": "plugin-woocommerce",
+  "title": "WooCommerce",
+  "requires_plugins": ["woocommerce"],
+  "triggers": ["woocommerce", "woo", "магазин", "товар", "product", "корзин", "cart", "заказ", "order", "чек-аут", "checkout", "купон", "coupon", "оплат", "доставк", "discount", "shipping", "payment"],
+  "rules": [
+    "Check that WooCommerce is active (wp_exec: is_plugin_active('woocommerce/woocommerce.php')) BEFORE using its functions/hooks. If inactive — neither wc_*() nor the hooks work.",
+    "Products/orders — only via the WC API (wc_get_product, wc_get_order, WC_Order methods), not direct SQL to wp_posts. Prices/totals — via getters ($order->get_total()), never computed manually from meta.",
+    "WooCommerce hooks are prefixed (woocommerce_*, woocommerce_checkout_*); to edit output use them or woocommerce/templates via locate_template in a child theme — do NOT copy whole templates into the parent theme.",
+    "Override Woo styles surgically (your own CSS enqueued after woo styles, vw- prefix, !important when needed), do not remove them wholesale.",
+    "After edits affecting the shop, page_check the product/cart/checkout + health_check: make sure there is no php_fatal and prices/buttons are in place. Changing prices/discounts — only server-side with a capability check (current_user_can('manage_woocommerce'))."
+  ]
+}

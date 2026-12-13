@@ -1,0 +1,13 @@
+{
+  "id": "database",
+  "title": "Database and queries",
+  "triggers": ["база", "бд", "database", "sql", "запрос", "таблиц", "table", "wpdb", "выборк", "мигрир", "миграц", "meta", "пост", "post_type", "кастомн", "таксоном", "taxonom", "acf", "custom field", "query", "queries", "migrate", "migration", "custom", "taxonomy", "сохран", "save", "вставк", "insert", "обновл", "update", "удал", "delete", "получ", "get", "fetch", "count", "сумм", "sum", "группир", "group", "сортир", "sort", "order", "limit", "offset", "join", "связ", "relation", "meta_key", "meta_value", "serialize", "кэш", "cache", "transient", "wp_query", "get_posts", "get_post_meta", "update_post_meta", "dbdelta", "prepare"],
+  "rules": [
+    "Any SQL — only via $wpdb->prepare() with placeholders (%s/%d); concatenating variables into SQL is forbidden. Direct SELECT/INSERT — only when there is no standard API (WP_Query, get_posts, meta functions).",
+    "For content queries — WP_Query/get_posts with 'no_found_rows'=>true and pagination; post_status and tax_query explicit. Never load all posts without a limit.",
+    "Meta data — get_post_meta/update_post_meta (with the unique flag where needed); large serialized options — autoload=false.",
+    "Custom tables — only dbDelta() on plugin activation (register_activation_hook), with the {$wpdb->prefix} prefix, indexes on filter columns and charset_collate from WP settings.",
+    "Data migrations — in batches (LIMIT + offset/cursor) with idempotent logic (a re-run does not break anything). Before a bulk edit — back up the affected rows (SELECT into an option/file).",
+    "Custom post types/taxonomies — register_post_type/register_taxonomy on init with rewrite slugs; after registration verify via wp_exec that the post_type_object exists, and if needed flush_rewrite_rules() ONCE (not on every hit)."
+  ]
+}

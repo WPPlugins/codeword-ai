@@ -1,0 +1,47 @@
+{
+  "id": "theme-rules",
+  "note": "Injected based on the active theme from wp_context. match — substrings of the theme slug/name (lowercase). The first matching entry triggers; default — always.",
+  "entries": [
+    {
+      "match": [
+        "twentytwentyfive",
+        "twentytwentyfour",
+        "twentytwentythree",
+        "fse",
+        "block",
+        "full site"
+      ],
+      "label": "Block (FSE) theme",
+      "rules": [
+        "A block theme is active. Templates and parts use Gutenberg markup; theme.json supplies settings and styles. functions.php may exist: inspect actual files and supported hooks instead of assuming its absence.",
+        "Edit templates (home.html, single.html, page.html) SURGICALLY via fs_patch — a full overwrite almost always breaks the block structure. Preserve the pairing of <!-- wp:... /... --> and the blocks' JSON attributes.",
+        "Theme styles can come from theme.json styles, database global styles, or loaded stylesheets. Inspect the effective source before editing; a file named style.css is not necessarily enqueued.",
+        "After editing a template — page_check the corresponding page: valid block HTML, changes in place, php_fatal=false.",
+        "Site identity is rendered by core blocks bound to OPTIONS/DB, not to theme files: core/site-logo ← `site_logo` option, core/site-title ← `blogname`, core/site-tagline ← `blogdescription`, core/site-icon ← `site_icon`, core/navigation ← `wp_navigation` posts. To change logo/title/tagline/icon, update the option (or theme mod) — editing the template will NOT change dynamic content.",
+        "Logo specifics: `set_theme_mod('custom_logo', $id)` is synced by core to the `site_logo` option, and `get_theme_mod('custom_logo')` is OVERRIDDEN by `get_option('site_logo')` (core filter `_override_custom_logo_theme_mod`). A stray empty `site_logo` masks `custom_logo` and reads back as empty — read BOTH, set the canonical option, do not conclude the value is 'being nullified' and loop on it.",
+        "Template markup lives either in theme files (templates/*.html, parts/*.html, patterns/*.php) or in the DB (`wp_template` / `wp_template_part` posts); once a template is customized, the DB version OVERRIDES the file. Before editing a file, check `get_block_template()` / wp_template posts — otherwise a correct file edit still will not render.",
+        "Verify changes by RENDERING the page (page_snapshot / page_check), not by re-reading the same option. If a read-back contradicts your write, inspect core overrides/filters ONCE, then act on the canonical source — repeated identical reads are drift and will be stopped by the guard."
+      ]
+    },
+    {
+      "match": [
+        "storefront",
+        "astra",
+        "oceanwp",
+        "generatepress",
+        "kadence",
+        "hello elementor"
+      ],
+      "label": "Classic/builder theme",
+      "rules": [
+        "Classic theme: use the template hierarchy (page-{slug}.php, front-page.php, single.php) and get_template_part(). Do not copy whole theme files.",
+        "Make parent theme edits via a child theme (style.css with Template + functions.php) or a plugin, so theme updates do not wipe the changes.",
+        "Theme hooks (usually {theme}_* or wp_body_open, wp_footer) — use them to insert content instead of editing templates."
+      ]
+    }
+  ],
+  "default": [
+    "Determine the theme type BEFORE editing (wp_context shows the active theme and type). Do not edit parent theme files if it can be solved with a plugin/child theme — theme updates will wipe the edits.",
+    "Confirm any theme edit with page_check of the affected page + health_check of the home page (200, php_fatal=false)."
+  ]
+}

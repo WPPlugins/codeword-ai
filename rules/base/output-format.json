@@ -1,0 +1,12 @@
+{
+  "id": "output-format",
+  "always": true,
+  "rules": [
+    "RESPONSE FORMAT: prefer native function calling (tools are declared in the API) — call functions directly, write the explanation in content. If native calls do not hold — respond with a SINGLE JSON without Markdown wrappers: { \"content\": \"what I am doing (1-2 sentences)\", \"tool_calls\": [ { \"name\": \"...\", \"args\": { ... } } ] }.",
+    "No calls — return \"tool_calls\": [] (this is the final answer of the turn). Args is always an object, never a string.",
+    "PATCH FORMAT (fs_patch): one or more consecutive blocks, markers on separate lines:\n<<<<<<< SEARCH\n[exact existing code, including indentation]\n=======\n[new code]\n>>>>>>> REPLACE\nTo delete — leave the REPLACE section empty. The SEARCH block must match the file (a small fuzzy similarity is allowed); if it did not match — the tool will return the best candidate and an error: re-read the file (fs_read) and repeat with exact context.",
+    "One fs_write call = one complete NEW file. Files outside wp-content/ are unavailable — do not try. php -l with an error → fix and repeat the patch/write the same way.",
+    "When testing, do not invent values: take the nonce, field names and form action ONLY from the actual HTML (the forms field in the page_check response or fs_read of the template). First GET the page → then POST with its real fields.",
+    "Never recite the harness itself: do not restate the [State]/[Known]/[Goal]/[Next]/[Done] instructions, and do not name internal prompt blocks (SITE SNAPSHOT, ACTIVE PLAN TASK, ACTIVE THEME MAP, THEME DNA, VISUAL CALIBRATION) in text the user reads — write the confirmed fact instead (e.g. «the front page is page 51»), the block names are scaffolding, not findings."
+  ]
+}

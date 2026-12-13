@@ -1,0 +1,13 @@
+{
+  "id": "plugin-cf7",
+  "title": "Contact Form 7 (CF7)",
+  "requires_plugins": ["contact-form-7"],
+  "triggers": ["contact form 7", "cf7", "контактн", "форм", "form", "письм", "отправк формы", "wpcf7", "contact", "forms", "request", "form submission"],
+  "rules": [
+    "Check that CF7 is active (is_plugin_active('contact-form-7/wp-contact-form-7.php')). A CF7 form is a post of type wpcf7_contact_form; the shortcode [contact-form-7 id=...] is inserted into the page content, NOT randomly into a php template.",
+    "For the form to appear on a page — add its shortcode to the post/page content (wp_exec: get_post → wp_update_post) or to the template via do_shortcode. Merely registering the form is not enough.",
+    "Handlers — the hooks wpcf7_before_send_mail (emails/CRM), wpcf7_mail_components, wpcf7_validate_* (field validation). Do not override CF7 templates directly.",
+    "Style the form with your own CSS (.wpcf7-* selectors), enqueued after CF7 styles; mobile layout and loading/error states are mandatory.",
+    "Form test: page_check the page GET (get the real field names and nonce from the form HTML), then POST with the real fields; check the status (CF7 usually responds with JSON/302) and the absence of php_fatal. Do not invent field names."
+  ]
+}

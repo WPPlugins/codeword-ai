@@ -1,0 +1,14 @@
+{
+  "id": "complex-logic",
+  "title": "Complex logic and integrations",
+  "triggers": ["логик", "калькул", "расчёт", "расчет", "api", "интеграц", "авториз", "регистрац", "личн", "кабинет", "оплат", "подписк", "cron", "крон", "почт", "email", "письм", "форм", "form", "заказ", "order", "склад", "1с", "bitrix", "amo", "битрикс", "crm", "сервис", "service", "процесс", "process", "обработ", "алгоритм", "algorithm", "парсинг", "parsing", "импорт", "import", "экспорт", "export", "синхрониз", "sync", "уведомл", "notification", "событ", "event", "триггер", "trigger", "scheduler", "планиров", "schedule", "очеред", "queue", "файл", "file", "загрузк", "upload", "скачиван", "download", "logic", "calculate", "calculation", "integration", "authorization", "authentication", "registration", "account", "payment", "subscription", "mail", "letter", "request", "warehouse", "invoice", "webhook", "batch", "worker", "daemon", "cronjob"],
+  "rules": [
+    "Build complex logic as a separate plugin (wp-content/plugins/{slug}/): one orchestrator class + helpers, a namespace or prefix, a guard constant (if defined) in every file. No logic in theme templates.",
+    "Forms: nonce (wp_nonce_field/wp_verify_nonce), sanitization of all fields, server-side validation (not only JS), a honeypot against spam. The response is JSON for AJAX (wp_ajax_/wp_ajax_nopriv_) with clear error codes.",
+    "External HTTP requests only via wp_remote_get/post with a timeout and handling of is_wp_error + response codes. In this environment DNS from PHP may not work — verify the result via page_check/wp_exec, do not take the code's word for it.",
+    "Emails — wp_mail() with a return check; subjects/bodies via filters. Do not hardcode SMTP passwords.",
+    "Schedules — wp_schedule_event (not the system cron directly); register on plugin activation, and wp_clear_scheduled_hook on deactivation. Break long tasks into batches.",
+    "User data: get_current_user_id(), capability checks (current_user_can) on EVERY server step, no trust in client-side. Sessions/cookies — only WP's standard mechanisms (wp_set_auth_cookie).",
+    "Store state in options (get_option/update_option with autoload=false for large ones) or custom tables (dbDelta on activation). Prefix option names with the plugin slug."
+  ]
+}

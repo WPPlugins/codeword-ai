@@ -1,0 +1,83 @@
+/* Этот файл подключается через wp_enqueue_* в includes/class-vibewp-admin.php.
+ * Источник текста — прежний inline-блок страницы, перенесён без изменений. */
+.vw-accordion { display:flex; flex-direction:column; gap:8px; }
+.vw-accordion-item {
+	border: 1px solid var(--vw-border, #ddd);
+	border-radius: 8px;
+	overflow: hidden;
+	transition: border-color 0.2s ease;
+}
+.vw-accordion-item--open { border-color: var(--vw-accent, #0073aa); }
+.vw-accordion-head {
+	display: flex; align-items: center; justify-content: space-between; width: 100%;
+	padding: 14px 18px; background: none; border: 0; cursor: pointer;
+	font: inherit; font-size: 15px; font-weight: 600; text-align: left;
+	color: var(--vw-text, #1d2327); transition: background 0.15s ease;
+}
+.vw-accordion-head:hover { background: var(--vw-bg-muted, rgba(0,0,0,0.03)); }
+.vw-accordion-chevron {
+	flex-shrink: 0; transition: transform 0.3s ease;
+}
+.vw-accordion-item--open .vw-accordion-chevron { transform: rotate(180deg); }
+.vw-accordion-body {
+	display: grid; grid-template-rows: 0fr;
+	/* visibility:hidden убирает свёрнутое тело из дерева доступности и из табуляции —
+	   иначе ссылки закрытых статей ловят фокус, оставаясь визуально обрезанными. */
+	visibility: hidden;
+	transition: grid-template-rows 0.3s ease, visibility 0.3s ease;
+}
+.vw-accordion-item--open .vw-accordion-body { grid-template-rows: 1fr; visibility: visible; }
+.vw-accordion-inner {
+	overflow: hidden; min-height: 0;
+}
+.vw-accordion-inner > :first-child { padding-top: 0; }
+.vw-accordion-inner > :last-child  { padding-bottom: 16px; }
+.vw-accordion-inner { padding: 0 18px; }
+.vw-accordion-item--open .vw-accordion-inner { padding-top: 4px; }
+
+/* Группы раздела «Помощь» */
+.vw-faq-group { margin-bottom: 26px; }
+.vw-faq-group:last-child { margin-bottom: 0; }
+.vw-faq-group-title {
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+	color: var(--vw-text-muted, #646970);
+	margin: 0 0 10px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--vw-border-faint, #f0f0f1);
+}
+
+/* Группы примеров по агентам */
+.vw-ex-group { margin-bottom: 26px; }
+.vw-ex-group:last-child { margin-bottom: 0; }
+.vw-ex-group-head {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 4px 10px;
+	margin: 0 0 12px;
+	padding-bottom: 8px;
+	border-bottom: 1px solid var(--vw-border-faint, #f0f0f1);
+}
+.vw-ex-group-name {
+	font-size: 13px;
+	font-weight: 700;
+	letter-spacing: .04em;
+	text-transform: uppercase;
+	color: var(--vw-text, #1d2327);
+}
+.vw-ex-group-desc {
+	font-size: 13px;
+	color: var(--vw-text-muted, #646970);
+	line-height: 1.5;
+}
+.vw-ex-item { margin-bottom: 14px; }
+.vw-ex-item:last-child { margin-bottom: 0; }
+.vw-ex-item-title {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--vw-text, #1d2327);
+	margin: 0 0 6px;
+}

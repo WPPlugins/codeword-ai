@@ -1,0 +1,14 @@
+{
+  "id": "plugin-acf",
+  "title": "Advanced Custom Fields (ACF)",
+  "requires_plugins": ["advanced-custom-fields"],
+  "applies_to_agents": ["dev", "wp"],
+  "triggers": ["acf", "advanced custom field", "кастомн", "полей", "группы полей", "field group", "repeater", "гибк", "flexible content", "get_field", "the_field", "custom field", "fields", "field groups", "flexible"],
+  "rules": [
+    "Check that ACF is active (is_plugin_active('advanced-custom-fields/acf.php') or ACF Pro). If not active — get_field/the_field are fatal, use get_post_meta as a fallback with a function_exists('get_field') check.",
+    "Reading fields — get_field()/the_field() with $post_id; get_field returns a typed value (an array for repeater/flexible). Always wrap repeater output in have_rows()/the_row().",
+    "Escape the_field/get_field output (esc_html) — ACF does not escape by default; for HTML fields use only trusted sources.",
+    "Registering fields in code (acf_add_local_field_group) — only if ACF is active and inside a guard; otherwise edit groups via the admin. Do not duplicate field keys (field_*).",
+    "After edits, page_check the page with the fields: make sure the values render and there is no php_fatal."
+  ]
+}

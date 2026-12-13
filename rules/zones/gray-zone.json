@@ -1,0 +1,42 @@
+{
+  "id": "gray-zone",
+  "note": "Tasks with a 30-70% success probability — warn the user and offer an alternative/backup BEFORE starting. Matching is deterministic by keywords.",
+  "patterns": [
+    {
+      "id": "core-modification",
+      "keywords": ["wp-includes", "wp-admin/", "ядро", "core wordpress", "wp-config", "core files", "wordpress core", "modify core"],
+      "warning": "Modifying core files (wp-includes/, wp-admin/) is dangerous: they are overwritten on WordPress update. I suggest an alternative via hooks/plugin.",
+      "action": "suggest_alternative"
+    },
+    {
+      "id": "old-plugin-compat",
+      "keywords": ["старый плагин", "не обновлял", "устаревш", "deprecated", "совместимость с", "old plugin", "not updated", "outdated", "compatibility with"],
+      "warning": "Integration with a long-unmaintained plugin: my code may conflict with it. I recommend making a backup first.",
+      "action": "require_backup_confirmation"
+    },
+    {
+      "id": "multisite",
+      "keywords": ["мультисайт", "multisite", "сеть сайтов", "subsite", "подсайт", "network of sites"],
+      "warning": "Multisite changes require testing on all subsites; site-specific settings are possible. I will verify extensively.",
+      "action": "extended_test"
+    },
+    {
+      "id": "payment-production",
+      "keywords": ["платеж", "платёж", "payment gateway", "оплат", "эквайринг", "yookassa", "robokassa", "stripe", "paypal", "production платеж", "payment", "acquiring", "checkout"],
+      "warning": "Payment logic changes require testing in sandbox/test mode. Real money — only after verifying with test keys.",
+      "action": "force_test_mode"
+    },
+    {
+      "id": "data-migration",
+      "keywords": ["миграция данных", "перенести данные", "мигрировать", "массово изменить", "массовое обновление", "bulk update", "удалить все", "перенос сайта", "data migration", "migrate data", "mass edit", "site migration"],
+      "warning": "Data migration/bulk edit is irreversible. I make a backup of the affected rows/files before starting.",
+      "action": "require_full_backup"
+    },
+    {
+      "id": "bulk-delete",
+      "keywords": ["удалить все посты", "удалить всё", "очистить базу", "снести", "обнулить сайт", "wipe", "delete all posts", "clear database", "reset site"],
+      "warning": "Bulk data deletion is irreversible. Confirm the scope and make a backup — I will delete only what is explicitly specified.",
+      "action": "require_full_backup"
+    }
+  ]
+}

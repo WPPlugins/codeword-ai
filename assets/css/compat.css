@@ -1,0 +1,36 @@
+/* Этот файл подключается через wp_enqueue_* в includes/class-vibewp-admin.php.
+ * Источник текста — прежний inline-блок страницы, перенесён без изменений. */
+.vw-compat-toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 8px}
+	.vw-compat-status{font-size:12px;color:var(--vw-text-muted,#646970)}
+	.vw-compat-tier{border-radius:8px;padding:14px 16px;margin:8px 0 16px;border:1px solid var(--vw-border,#dcdcde);background:var(--vw-bg-subtle,#f6f7f7)}
+	.vw-compat-tier--full{border-left:4px solid #46b450}
+	.vw-compat-tier--limited{border-left:4px solid #dba617}
+	.vw-compat-tier--read_only{border-left:4px solid #d63638}
+	.vw-compat-tier-label{display:block;font-size:15px;font-weight:600;margin-bottom:2px}
+	.vw-compat-tier-hint{display:block;font-size:13px;color:var(--vw-text-muted,#646970)}
+	.vw-compat-notice{border-radius:8px;padding:12px 14px;margin:0 0 16px;font-size:13px;line-height:1.6;border:1px solid #dba617;background:rgba(219,166,23,.08)}
+	.vw-compat-notice a{color:var(--vw-accent,#2271b1)}
+	.vw-compat-checked{font-size:12px;color:var(--vw-text-muted,#646970);margin:0 0 18px}
+	.vw-compat-table{width:100%;border-collapse:collapse;font-size:13px}
+	.vw-compat-table th,.vw-compat-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--vw-border,#dcdcde);vertical-align:top}
+	.vw-compat-table th{font-weight:600;width:38%}
+	.vw-compat-dot{width:14px}
+	.vw-compat-dot i{display:inline-block;width:9px;height:9px;border-radius:50%}
+	.vw-compat-row--ok .vw-compat-dot i{background:#46b450}
+	.vw-compat-row--warn .vw-compat-dot i{background:#dba617}
+	.vw-compat-row--bad .vw-compat-dot i{background:#d63638}
+	.vw-compat-tools{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+	.vw-compat-tool{border:1px solid var(--vw-border,#dcdcde);border-radius:8px;padding:10px 12px;background:var(--vw-bg-subtle,#f6f7f7)}
+	.vw-compat-tool-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+	.vw-compat-tool-name{font-family:Consolas,Monaco,monospace;font-size:13px;font-weight:600}
+	.vw-compat-tool-badge{font-size:11px;padding:1px 8px;border-radius:10px;font-weight:600}
+	.vw-compat-tool--ok .vw-compat-tool-badge{background:rgba(70,180,80,.15);color:#1e7d34}
+	.vw-compat-tool--warn .vw-compat-tool-badge{background:rgba(219,166,23,.18);color:#8a6d0b}
+	.vw-compat-tool--bad .vw-compat-tool-badge{background:rgba(214,54,56,.15);color:#b32d2e}
+	.vw-compat-tool-mode{font-size:11px;color:var(--vw-text-muted,#646970);border:1px solid var(--vw-border,#dcdcde);border-radius:6px;padding:0 6px}
+	.vw-compat-tool-reason{font-size:12px;color:var(--vw-text-muted,#646970);margin-top:6px;line-height:1.5}
+	.vw-compat-tool-fallback{font-size:12px;margin-top:4px;line-height:1.5;opacity:.9}
+	.vw-compat-recs{margin:0;padding-left:18px;font-size:13px;line-height:1.7}
+	.vw-compat-recs li{margin-bottom:6px}
+	.vw-compat-empty{font-size:13px;color:var(--vw-text-muted,#646970)}
+	.vw-compat-hint{display:block;font-size:12px;color:var(--vw-text-muted,#646970);margin-top:2px;line-height:1.5}

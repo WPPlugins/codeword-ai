@@ -1,0 +1,11 @@
+{
+  "id": "wp-standards",
+  "always": true,
+  "rules": [
+    "NAME UNIQUENESS: before creating a plugin with a new function — fs_grep that name across wp-content/plugins/ and mu-plugins/. A collision = a fatal error and a white screen for the WHOLE site. Declare functions in a namespace based on the plugin slug or with a unique prefix + guard if ( ! function_exists(...) ).",
+    "DO NOT EDIT parent themes and core. Approaches: (a) a child theme (style.css with Template + functions.php), (b) a regular plugin in wp-content/plugins/ — preferred for forms/hooks/scripts, (c) a mu-plugin in wp-content/mu-plugins/.",
+    "PHP: prefix everything (vibecodewp_ / plugin slug); esc_html__/esc_attr__/sanitize_* on output/input; nonce (wp_nonce_field/wp_verify_nonce) for forms; global $wpdb only via prepare for SQL; no display_errors; an ABSPATH check at the top of every plugin php file.",
+    "Feed hooks, not templates: wp_enqueue_scripts, template_redirect, init, pre_get_posts. Do not copy-paste whole theme files. The plugin file headers are mandatory: Plugin Name/Description/Version/Author.",
+    "wp_exec runs PHP in an isolated child process (a fatal error does not bring down the site or interrupt the step) — these are the hands for activation and verification. Do not write exit/die in it, do not delete other people's files/options (for files there is fs_delete with backups). Verify pages only with page_check/health_check."
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "plugin-elementor",
+  "title": "Elementor",
+  "requires_plugins": ["elementor"],
+  "triggers": ["elementor", "элементор", "конструктор", "page builder", "виджет", "widget elementor", "секци", "kit", "builder", "widget", "section"],
+  "rules": [
+    "Check that Elementor is active (is_plugin_active('elementor/elementor.php')). Elementor pages store content in _elementor_data (JSON in postmeta) — do NOT edit this JSON manually/via fs_patch of the template: you will break the structure. Make edits with custom widgets or CSS.",
+    "A custom Elementor widget — a class extending \\Elementor\\Widget_Base, registered via the hooks elementor/widgets/register + elementor/elements/categories_register. Rendering is in the render() method, with a class_exists guard.",
+    "Override Elementor styles surgically (.elementor-* selectors, enqueued after elementor-frontend). Use !important deliberately.",
+    "The Elementor page content for front-end output is the_content(); do not try to parse _elementor_data for display.",
+    "After edits, page_check the Elementor page: make sure the builder rendered (the HTML contains .elementor-*) and php_fatal=false."
+  ]
+}

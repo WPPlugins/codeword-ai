@@ -1,0 +1,42 @@
+{
+  "id": "plugin-rules",
+  "note": "Injected based on the active plugins from wp_context. match — substrings of the plugin slug/name (lowercase). All triggered entries are combined.",
+  "entries": [
+    {
+      "match": ["woocommerce"],
+      "label": "WooCommerce",
+      "rules": [
+        "WooCommerce is active: products/orders — only via the WC API (wc_get_product/wc_get_order), prices via wc_price/wc_format_decimal. Do not touch WC tables directly. Check class_exists('WooCommerce') in a guard."
+      ]
+    },
+    {
+      "match": ["advanced-custom-fields", "acf"],
+      "label": "ACF",
+      "rules": [
+        "ACF is active: read fields via get_field/the_field (escape the output!), repeater — via have_rows/the_row. Guard with function_exists('get_field') when outputting outside ACF templates."
+      ]
+    },
+    {
+      "match": ["elementor"],
+      "label": "Elementor",
+      "rules": [
+        "Elementor is active: page content is in _elementor_data (JSON), do not edit it manually. Custom elements — via \\Elementor\\Widget_Base + the hook elementor/widgets/register. Override styles surgically."
+      ]
+    },
+    {
+      "match": ["contact-form-7", "cf7"],
+      "label": "Contact Form 7",
+      "rules": [
+        "CF7 is active: forms are wpcf7_contact_form posts, the shortcode is inserted into the page content. Handlers — the hooks wpcf7_before_send_mail/wpcf7_validate_*. Test POST with real fields from the HTML."
+      ]
+    },
+    {
+      "match": ["wordpress-seo", "yoast"],
+      "label": "Yoast SEO",
+      "rules": [
+        "Yoast is active: title/meta/sitemap/robots are managed by the plugin — do not hardcode them in the template. Use the wpseo_* filters. Do not create a parallel sitemap/robots."
+      ]
+    }
+  ],
+  "default": []
+}

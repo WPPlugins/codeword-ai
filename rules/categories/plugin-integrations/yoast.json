@@ -1,0 +1,13 @@
+{
+  "id": "plugin-yoast",
+  "title": "Yoast SEO",
+  "requires_plugins": ["wordpress-seo"],
+  "triggers": ["yoast", "seo", "сео", "мета", "title", "description", "sitemap", "robots", "og:", "open graph", "schema.org", "сниппет", "meta", "snippet", "search"],
+  "rules": [
+    "Check that Yoast is active (is_plugin_active('wordpress-seo/wp-seo.php')). If an SEO plugin manages <title>/meta — do NOT hardcode them in the template (duplication). Use Yoast filters (wpseo_title, wpseo_metadesc) or the theme's standard title-tag.",
+    "Per-page meta — via get_post_meta('_yoast_wpseo_title'/'_yoast_wpseo_description') or a filter, not by direct output into the head of an FSE template (there the head is built by core).",
+    "Open Graph/schema — via the filters wpseo_opengraph_*/wpseo_schema_*; do not insert OG tags manually alongside Yoast.",
+    "Sitemap/robots — managed by Yoast; do not create a parallel sitemap.xml/robots.txt that conflicts with the plugin.",
+    "After edits, page_check the page: make sure the needed title/meta is present in <head> exactly once and php_fatal=false."
+  ]
+}

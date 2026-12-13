@@ -1,0 +1,12 @@
+{
+  "id": "simple-scripts",
+  "title": "Simple hooks and scripts",
+  "triggers": ["хук", "hook", "фильтр", "filter", "action", "шорткод", "shortcode", "виджет", "widget", "enqueue", "скрипт", "js", "javascript", "прост", "добавь", "выведи", "php", "функци", "function", "массив", "array", "цикл", "loop", "foreach", "if", "услов", "condition", "возврат", "return", "перемен", "variable", "констант", "constant", "класс", "class", "объект", "object", "метод", "method", "get_option", "update_option", "add_action", "add_filter", "apply_filters", "do_action", "wp_enqueue", "register", "init", "admin", "ajax", "footer", "header", "script", "snippet", "output", "print", "echo", "sanitize", "escape", "nonce", "security"],
+  "rules": [
+    "Place simple hooks/scripts/shortcodes in a mu-plugin wp-content/mu-plugins/vibecodewp-tweaks.php (or a separate plugin if the logic is large). Prefix all functions with vibecodewp_ + guard if ( ! function_exists() ).",
+    "Use add_action/add_filter, do not call theme functions directly. For shortcodes: add_shortcode() + attributes via shortcode_atts().",
+    "Scripts/styles — only via wp_enqueue_script/wp_enqueue_style (with version and in_footer), no inline <script> in templates. Specify jQuery dependencies explicitly.",
+    "Always sanitize input (sanitize_text_field/intval/esc_url_raw) and escape output (esc_html/esc_attr/esc_url).",
+    "If a shortcode/block must appear on a page — registering it in code is NOT enough: add it to the page content (wp_exec with get_post/wp_update_post) or to the template, otherwise nothing will render."
+  ]
+}

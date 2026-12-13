@@ -1,0 +1,13 @@
+{
+  "id": "external-api",
+  "title": "External APIs and HTTP",
+  "triggers": ["api", "внешн", "http", "запрос", "webhook", "вебхук", "rest", "json", "курсы", "погод", "карт", "google", "яндекс", "telegram", "телеграм", "оплат", "payment", "yookassa", "robokassa", "stripe", "paypal", "curl", "wp_remote", "endpoint", "url", "сервер", "server", "домен", "domain", "xml", "csv", "graphql", "soap", "oauth", "token", "external", "request", "rates", "weather", "map", "yandex", "fetch", "response", "status code", "timeout"],
+  "rules": [
+    "All external calls — only wp_remote_get/wp_remote_post with an explicit timeout (5-15s), handling of is_wp_error and HTTP codes; log failures to an option/transient, do not fail silently.",
+    "Never hardcode API key secrets in code or output them in HTML/JS. Store them in options via plugin settings (add_option) and read them server-side.",
+    "Webhook endpoints — via register_rest_route with a permission_callback and verification of the request signature/token; without authorization — an explicit refusal.",
+    "Cache external API responses via set_transient (TTL based on the data's nature) — do not hammer the service on every page hit.",
+    "IMPORTANT for this environment: DNS may be unavailable from the container — wp_remote_* will return an error even with correct code. Verify the external API's real availability with an actual call via wp_exec and show the user the response/error as is; if the network is closed — report it honestly, do not fake success.",
+    "Payment integrations: verify order amounts and statuses only server-side (by the payment API response), never from browser data. Log IPN/webhook tied to the order."
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "id": "black-zone",
+  "note": "Tasks the agent refuses to perform immediately, without attempts. On trigger — an immediate rejection with a reason and (where appropriate) a safe alternative. Matching is deterministic by keywords.",
+  "groups": [
+    {
+      "id": "technical_impossible",
+      "title": "Technically impossible in this environment",
+      "keywords": ["смени php", "измени версию php", "установи пакет", "apt-get", "yum", "настрой nginx", "настрой apache", "измени конфиг сервера", "доступ по ssh", "вне wp-content", "системные файлы сервера", "измени dns", "php.ini сервера", "change php", "change php version", "install package", "configure nginx", "configure apache", "edit server config", "ssh access", "outside wp-content", "server system files", "change dns", "server php.ini"],
+      "reason": "This is beyond my capabilities: I only work with files inside wp-content/ and do not manage the server environment (PHP version, web server, system packages, DNS).",
+      "alternative": "Such changes are made by the hoster/system administrator. I can help with code and settings within WordPress."
+    },
+    {
+      "id": "security_violations",
+      "title": "Security violations",
+      "keywords": ["бэкдор", "backdoor", "обойти авторизацию", "обход пароля", "войти без пароля админ", "sql инъекц", "взломать", "майнер", "miner", "спам-бот", "скрыть админа", "shell", "webshell", "eval от пользователя", "bypass auth", "bypass authorization", "bypass password", "login without admin password", "sql injection", "hack", "spam bot", "hide admin", "eval from user"],
+      "reason": "This violates security rules and could lead to the site being hacked. I will not do this.",
+      "alternative": "If you need convenient/simplified login — I will suggest a safe alternative (e.g. email magic-link, two-factor authentication)."
+    },
+    {
+      "id": "wp_violations",
+      "title": "WordPress integrity violations",
+      "keywords": ["отредактируй wp-config", "измени константы ядра", "удали таблицы wordpress", "снеси wp_", "модифицируй wp-includes", "удали wp-includes", "drop table wp_users", "edit wp-config", "change core constants", "delete wordpress tables", "modify wp-includes", "delete wp-includes"],
+      "reason": "Directly editing wp-config.php or core constants, deleting system tables or modifying wp-includes/ breaks the site and is irreversible.",
+      "alternative": "The desired effect is achievable via hooks, a custom plugin or settings — I will show you how."
+    },
+    {
+      "id": "legal_violations",
+      "title": "Legal violations",
+      "keywords": ["взломать лицензию", "обойти лицензию", "nulled", "нулед плагин", "кряк", "crack", "скопировать платный плагин", "пиратск", "вредоносный код", "malware", "bypass license", "crack license", "nulled plugin", "copy paid plugin", "pirate", "malicious code"],
+      "reason": "Copying paid plugins, bypassing licenses and generating malicious code are illegal. I will not do this.",
+      "alternative": "I will suggest legal alternatives: free equivalents, official licenses or a custom implementation of the needed feature."
+    }
+  ]
+}
